@@ -26,6 +26,7 @@
 - Q-015 · Which normalizations does the organization accept (e.g. the variants of "paid", date formats, yes/TRUE)?
 - Q-016 · What is the header of the Row id column in the Sheet, and where is it placed? · _answered_
 - Q-017 · What happens when the Row id of a Pending deletion reappears in the Sheet? · _answered_
+- Q-018 · What do we do with values the Sheet stores with a type (phones as numbers without the leading 0, dates shown in different formats, TRUE/FALSE)?
 
 ---
 
@@ -133,3 +134,9 @@
 - **Who answers:** the user
 - **Note:** Raised while building the Row id slice, 2026-12-10. Until answered, the record stays a Pending deletion and nothing else happens.
 - **Answer (2026-12-10, the user):** D-026.
+
+## Q-018 · What do we do with values the Sheet stores with a type (phones as numbers without the leading 0, dates shown in different formats, TRUE/FALSE)?
+- **Status:** open
+- **Blocks:** validating or normalizing phones, dates and yes/no values read from the Sheet (forms Q-013, normalizations Q-015).
+- **Who answers:** the user, after Q-011
+- **Note:** Raised in the manual run against the test Sheet, 2026-12-10. On import, Google turned `0700000001` into the number 700000001 (the 0 is lost in the Sheet itself, the app cannot know it was there), turned dates into dates while keeping each cell's display format (`10.12.2026`, `10/12/26`, `10 dec.` are the same day), and turned only `TRUE`/`FALSE` into booleans (`da`/`nu` stay text). The app stores what people see (D-027), so the same day can be three different texts. Until answered, nothing is converted.
