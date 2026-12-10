@@ -24,6 +24,7 @@
 - Q-013 · Which forms does the app offer, and which validations does each field have?
 - Q-014 · Which reports and charts does the app offer?
 - Q-015 · Which normalizations does the organization accept (e.g. the variants of "paid", date formats, yes/TRUE)?
+- Q-016 · What is the header of the Row id column in the Sheet, and where is it placed?
 
 ---
 
@@ -117,3 +118,9 @@
 - **Status:** open
 - **Blocks:** DS-ss-import-report (proposed normalizations) and the import.
 - **Who answers:** the user, after Q-011 and the interviews with two sheet editors (brief: INTERVIEW.md)
+
+## Q-016 · What is the header of the Row id column in the Sheet, and where is it placed?
+- **Status:** open
+- **Blocks:** reading the Row id into Snapshots (D-019: `row_id` stays `NULL` until then) and writing ids into the Sheet (D-007).
+- **Who answers:** the user
+- **Note:** Raised while building the read-only Sync slice, 2026-12-10.

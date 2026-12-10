@@ -6,5 +6,19 @@
 <!-- graffino-agentic:end -->
 
 ## Index
+- PATTERN-001 · Time and the Sheet come in through injected interfaces · candidate
+- PATTERN-002 · Integration tests use the MySQL test database and start empty · candidate
 
 ---
+
+## PATTERN-001 · Time and the Sheet come in through injected interfaces
+- **Status:** candidate
+- **How:** Code that needs the time takes a `Clock`; code that reads the Sheet takes a `SheetSource` (a Tab as `string[][]`). Production passes `SystemClock` and the real source; tests pass `FakeClock` and fixtures or a hand-written fake.
+- **Example:** `src/sync/run-read-only.ts` (`runReadOnlySync({ source, clock, ... })`), `tests/integration/run-read-only.test.ts`.
+- **Evidence:** foundation build, 2026-12-10
+
+## PATTERN-002 · Integration tests use the MySQL test database and start empty
+- **Status:** candidate
+- **How:** Integration tests connect through `tests/integration/test-db.ts` (database `sheets_sync_test`, never the development one), call `resetTestDatabase` and `migrate` in `beforeEach`, and fail with "run docker compose up -d" when MySQL is down. Test files run one at a time (`fileParallelism: false`).
+- **Example:** `tests/integration/run-read-only.test.ts`
+- **Evidence:** foundation build, 2026-12-10

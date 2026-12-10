@@ -87,15 +87,19 @@ Where it runs and how it is deployed: D-012. Who uses it: not decided yet (Q-008
 
 ## 2. Stack and commands
 Node.js LTS / TypeScript (strict), Fastify + Eta, npm, Vitest, MySQL 8.4 via mysql2,
-googleapis, Docker Compose for local MySQL (D-015). No code exists yet; the commands
-below are set when the project is scaffolded.
+googleapis, Docker Compose for local MySQL (D-015). Node 26 runs the `.ts` files directly
+(type stripping), so no `enum` or constructor parameter properties (`erasableSyntaxOnly`).
 
 ```bash
-# install:    not set yet (Q-003)
-# build:      not set yet (Q-003)
-# run:        not set yet (Q-003)
-# test:       not set yet (Q-003)
-# lint/types: not set yet (Q-003)
+cp .env.example .env            # once; fill in the values (never commit .env)
+npm install                     # install
+docker compose up -d            # local MySQL (also creates the test database)
+npm run migrate                 # apply the numbered SQL migrations
+npm run build                   # build to dist/
+npm run dev                     # run (watch mode); GET /health
+npm test                        # test (integration tests need docker compose up -d)
+npm run lint                    # lint/types: ESLint + tsc --noEmit (D-021)
+npm run sync:fixtures           # read-only Sync run of the test Sheet (D-019)
 # screenshot: not set yet (Q-007)
 python3 docs/agents/tools/ledger-lint.py --fix   # ledger check (runs today)
 ```
@@ -104,7 +108,13 @@ python3 docs/agents/tools/ledger-lint.py --fix   # ledger check (runs today)
 - `docs/agents/` — knowledge ledger, architecture, guide for people.
 - `docs/design/` — design guardrails, DS- registry, mocks, screenshots.
 - `.claude/` — `/plan` and `/build` skills, planner and builder agents.
-- Source and test folders: not created yet (Q-003).
+- `src/` — app code: `app.ts` (Fastify, routes), `server.ts` (entry), `config.ts`,
+  `clock.ts`, `db/` (pool, migration runner), `sync/` (Sheet sources, Tab reading,
+  Sync runs), `cli/` (commands).
+- `migrations/` — numbered SQL migrations `NNNN_name.sql`.
+- `tests/unit/` (no MySQL), `tests/integration/` (MySQL test database
+  `sheets_sync_test`), `tests/fixtures/` (the fictitious test Sheet).
+- `docker-compose.yml`, `docker/mysql/` — local MySQL only.
 
 ## 4. Rules for this repo
 None yet. Add day-to-day mechanics here once the code exists.
@@ -114,8 +124,8 @@ No release flow yet: remote `origin` on GitHub (public, created 2026-12-10), no 
 tagged or deployed without the user's go (Q-008).
 
 ## 6. Definition of done
-- The test command passes (not set yet: Q-003).
-- The build / type-check command passes (not set yet: Q-003).
+- `npm test` passes (with `docker compose up -d`).
+- `npm run build` and `npm run lint` pass.
 - Screenshots of every changed screen, light and dark, compared with DESIGN.md.
 - `python3 docs/agents/tools/ledger-lint.py` passes.
 - New practices recorded as candidate patterns; open points recorded as Q- entries.
