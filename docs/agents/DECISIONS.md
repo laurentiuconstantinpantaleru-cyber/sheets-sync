@@ -321,7 +321,9 @@
 - **Date:** 2026-12-10
 - **Rule:**
   - The app's pool and the migration connection set `allowPublicKeyRetrieval: true`, so `mysql2` can authenticate with MySQL 8.4's default `caching_sha2_password` without TLS.
-  - This is safe only while MySQL is reachable solely on `127.0.0.1` (local) or the internal Docker network (production, D-012). MySQL's port is never published on a public interface; if it ever must be, switch to TLS first.
+  - Condition, local: the MySQL port is published only on `127.0.0.1` (`127.0.0.1:3308:3306` in `docker-compose.yml`), never on all interfaces.
+  - Condition, production: the MySQL port is not published at all; the app talks to MySQL only over the internal Docker network (D-012).
+  - If either condition must ever change, switch to TLS first.
 - **Why:** Without it the first connection fails (`PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED`); the user chose this over TLS, 2026-12-10.
 - **Rejected:** TLS with MySQL's generated certificate (more setup in Compose, locally and on the server); `mysql_native_password` (disabled by default and deprecated in 8.4).
 - **Evidence:** user answer, 2026-12-10; `src/db/pool.ts`, `src/db/migrate.ts`
