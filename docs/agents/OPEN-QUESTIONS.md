@@ -24,7 +24,8 @@
 - Q-013 · Which forms does the app offer, and which validations does each field have?
 - Q-014 · Which reports and charts does the app offer?
 - Q-015 · Which normalizations does the organization accept (e.g. the variants of "paid", date formats, yes/TRUE)?
-- Q-016 · What is the header of the Row id column in the Sheet, and where is it placed?
+- Q-016 · What is the header of the Row id column in the Sheet, and where is it placed? · _answered_
+- Q-017 · What happens when the Row id of a Pending deletion reappears in the Sheet?
 
 ---
 
@@ -120,7 +121,14 @@
 - **Who answers:** the user, after Q-011 and the interviews with two sheet editors (brief: INTERVIEW.md)
 
 ## Q-016 · What is the header of the Row id column in the Sheet, and where is it placed?
-- **Status:** open
+- **Status:** answered
 - **Blocks:** reading the Row id into Snapshots (D-019: `row_id` stays `NULL` until then) and writing ids into the Sheet (D-007).
 - **Who answers:** the user
 - **Note:** Raised while building the read-only Sync slice, 2026-12-10.
+- **Answer (2026-12-10, the user):** D-025.
+
+## Q-017 · What happens when the Row id of a Pending deletion reappears in the Sheet?
+- **Status:** open
+- **Blocks:** reactivating a record whose Row id comes back (someone undoes a deletion in the Sheet).
+- **Who answers:** the user
+- **Note:** Raised while building the Row id slice, 2026-12-10. Until answered, the record stays a Pending deletion and nothing else happens.
