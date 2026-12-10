@@ -279,7 +279,7 @@
 - **Date:** 2026-12-10
 - **Rule:**
   - `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_DATABASE`, `MYSQL_USER`, `MYSQL_PASSWORD`, `MYSQL_ROOT_PASSWORD` (the same names the MySQL image reads, so one `.env` serves the app and Docker Compose), and `PORT`.
-  - All are checked at startup like D-016. The Google variables (D-016) become required when the app first reads them (the Google client); until then they appear only in `.env.example`.
+  - The app checks at startup, like D-016, only the variables it reads: `PORT` and the `MYSQL_*` connection variables. `MYSQL_ROOT_PASSWORD` is read only by Docker Compose and never given to the app. The Google variables (D-016) become required when the app first reads them (the Google client); until then they appear only in `.env.example`.
 - **Why:** Approved with the foundation plan.
 - **Rejected:** none recorded.
 - **Evidence:** user answer (foundation plan), 2026-12-10 (no code yet)
@@ -309,8 +309,8 @@
 ## D-023 · A duplicated or empty header, or content beyond the header, stops the Tab with an error
 - **Status:** approved
 - **Date:** 2026-12-10
-- **Rule:** When a Tab is read, a duplicated or empty header cell, or a non-empty cell to the right of the last header, stops that Tab with an error naming the problem. Rows shorter than the header are padded with empty values; fully empty rows are skipped and counted.
-- **Why:** Silently dropping or merging cells could lose data.
+- **Rule:** When a Tab is read, a duplicated header, an empty header cell between two headers, or a non-empty cell to the right of the last header stops that Tab with an error naming the problem. Empty cells after the last header (a CSV export's trailing commas) are not part of the header and do not stop the Tab. Rows shorter than the header are padded with empty values; fully empty rows are skipped and counted.
+- **Why:** Silently dropping or merging cells could lose data. The trailing empty cells were clarified by the user, 2026-12-10 (the Google API trims them anyway).
 - **Rejected:** none recorded.
 - **Evidence:** user answer (foundation plan), 2026-12-10 (no code yet)
 - **Source:** user · confidence high
