@@ -109,7 +109,7 @@ python3 docs/agents/tools/ledger-lint.py --fix   # ledger check (runs today)
 None yet. Add day-to-day mechanics here once the code exists.
 
 ## 5. Release
-No release flow yet: no remote, no tags, branch `main` only. Nothing is pushed,
+No release flow yet: remote `origin` on GitHub (public, created 2026-12-10), no tags, branch `main` only. Nothing is pushed,
 tagged or deployed without the user's go (Q-008).
 
 ## 6. Definition of done

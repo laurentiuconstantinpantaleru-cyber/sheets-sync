@@ -15,6 +15,9 @@
 - D-006 · A sync runs every 5 minutes, and on demand by a sync administrator
 - D-007 · Row identity is an app-generated id column in the sheet, never the row number
 - D-008 · Four roles: sheet editor, user, sync administrator, admin
+- D-009 · A row id missing from the sheet becomes a pending deletion; the rest of the tab keeps syncing
+- D-010 · Rollback restores only unchanged cells, runs as a new sync run, and is done by a sync administrator or an admin
+- D-011 · Columns are mapped by header; schema drift pauses only the affected tab until a remap is confirmed
 
 ---
 
@@ -89,3 +92,39 @@
 - **Rejected:** none recorded.
 - **Evidence:** user answer, 2026-12-10 (no code yet)
 - **Source:** user · confidence high
+
+## D-009 · A row id missing from the sheet becomes a pending deletion; the rest of the tab keeps syncing
+- **Status:** approved
+- **Date:** 2026-12-10
+- **Rule:** When an id disappears from the sheet (D-007), its record stays in the database, marked as a pending deletion, until a person confirms. The other rows of the tab keep syncing. Confirmed: the record is deleted (and the deletion is logged in the sync run). Rejected: the app writes the row back to the sheet with the same id. A sync administrator or an admin may confirm or reject.
+- **Why:** The brief asks whether two missing rows are a deletion or a mistake, with a rule and a confirmation; one missing row must not stop the whole tab.
+- **Rejected:** Stopping the whole tab's sync until the deletion is confirmed.
+- **Evidence:** user answer, 2026-12-10 (no code yet)
+- **Source:** user · confidence high
+- **Confirmed:** 2026-12-10
+
+## D-010 · Rollback restores only unchanged cells, runs as a new sync run, and is done by a sync administrator or an admin
+- **Status:** approved
+- **Date:** 2026-12-10
+- **Rule:** Rolling back a sync run restores a cell only if its current value is still the value that run wrote. A cell changed since then becomes a conflict in the conflict queue (never a silent overwrite, D-004). The rollback is itself a new sync run, with its own log, so it can be rolled back too, and its writes to the sheet start from a known snapshot version. Any sync run can be rolled back, not only the last one. Only a sync administrator or an admin may start a rollback.
+- **Why:** The brief asks that any sync run can be undone, with a log, and that nothing is written to the sheet without a known starting snapshot.
+- **Rejected:** Restoring every cell regardless of later edits; rollback limited to the last sync run.
+- **Evidence:** user answer, 2026-12-10 (no code yet)
+- **Source:** user · confidence high
+- **Confirmed:** 2026-12-10
+
+## D-011 · Columns are mapped by header; schema drift pauses only the affected tab until a remap is confirmed
+- **Status:** approved
+- **Date:** 2026-12-10
+- **Rule:** The column mapping uses the header text, not the column position.
+  - Moved column (same header): followed automatically, logged, no pause.
+  - Renamed column: the tab pauses in both directions; the app proposes a remap, matching the column's content against the last snapshot.
+  - Deleted mapped column: the tab pauses; a person remaps it or disables the field. Its values stay in the database.
+  - New column: a schema drift notice, no pause (no mapped field is affected).
+  - The id column (D-007) renamed or deleted: the tab pauses.
+  Only the affected tab pauses; other tabs keep syncing. A sync administrator or an admin confirms the remap; the tab then resumes.
+- **Why:** The brief asks that schema drift is detected, the affected sync stops, a remap is proposed and no data is lost.
+- **Rejected:** Mapping by column position; pausing every tab on any drift.
+- **Evidence:** user answer, 2026-12-10 (no code yet)
+- **Source:** user · confidence high
+- **Confirmed:** 2026-12-10

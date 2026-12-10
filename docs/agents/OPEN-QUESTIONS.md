@@ -19,8 +19,11 @@
 - Q-008 · Who uses the app, where does it run, and how is it released?
 - Q-009 · Which roles exist and what may each role do?
 - Q-010 · What is the visual style (colors, type, spacing), and is there a design board?
-- Q-011 · Which organization, which sheet and which tabs?
+- Q-011 · Which organization, which sheet and which tabs? · _investigating_
 - Q-012 · How do app users sign in (method, who creates accounts)?
+- Q-013 · Which forms does the app offer, and which validations does each field have?
+- Q-014 · Which reports and charts does the app offer?
+- Q-015 · Which normalizations does the organization accept (e.g. the variants of "paid", date formats, yes/TRUE)?
 
 ---
 
@@ -73,7 +76,7 @@
 - **Status:** open
 - **Blocks:** Roles, forms and reports.
 - **Who answers:** the user / the brief
-- **Answered in part (2026-12-10, the user):** the four roles (D-008). Still open: what each role may see and edit.
+- **Answered in part (2026-12-10, the user):** the four roles (D-008); a sync administrator or an admin confirms or rejects a pending deletion (D-009) starts a rollback (D-010) and confirms a remap (D-011). Still open: everything else each role may see and edit.
 
 ## Q-010 · What is the visual style (colors, type, spacing), and is there a design board?
 - **Status:** open
@@ -83,13 +86,29 @@
 - **Answered in part (2026-12-10, the user):** the token set in `docs/design/DESIGN.md` → Tokens is approved. Still open: the design board.
 
 ## Q-011 · Which organization, which sheet and which tabs?
-- **Status:** open
+- **Status:** investigating
 - **Blocks:** Sheet columns, the column mapping and the real-sheet sync run (brief: SHEET.md, INTERVIEW.md).
 - **Who answers:** the user
 - **Note:** The brief leaves the organization to the student. The organization is not confirmed yet.
+- **Answered in part (2026-12-10, the user):** candidate: the faculty's student association; access requested, no reply yet. Until then development uses the user's own test sheet with clearly fictitious data. Nothing about the association's data or editors is assumed.
 
 ## Q-012 · How do app users sign in (method, who creates accounts)?
 - **Status:** open
 - **Blocks:** DS-ss-login and access to every app screen.
 - **Who answers:** the user
 - **Note:** Sheet editors have no app account (D-008). Raised by the approved screen list (2026-12-10).
+
+## Q-013 · Which forms does the app offer, and which validations does each field have?
+- **Status:** open
+- **Blocks:** DS-ss-record-form; validations shown as notes in the sheet.
+- **Who answers:** the user, after Q-011 (the organization's tabs and columns)
+
+## Q-014 · Which reports and charts does the app offer?
+- **Status:** open
+- **Blocks:** DS-ss-reports.
+- **Who answers:** the user, after Q-011
+
+## Q-015 · Which normalizations does the organization accept (e.g. the variants of "paid", date formats, yes/TRUE)?
+- **Status:** open
+- **Blocks:** DS-ss-import-report (proposed normalizations) and the import.
+- **Who answers:** the user, after Q-011 and the interviews with two sheet editors (brief: INTERVIEW.md)
