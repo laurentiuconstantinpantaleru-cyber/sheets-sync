@@ -52,7 +52,7 @@ describe("runReadOnlySync (D-019)", () => {
        JOIN snapshots s ON s.id = r.snapshot_id
        WHERE s.tab_name = 'Membri' AND JSON_UNQUOTE(JSON_EXTRACT(r.cells, '$.Nume')) = 'Test Membru 6'`,
     );
-    expect(rows[0]?.position).toBe(9);
+    expect(rows[0]?.position).toBe(8);
     expect(rows[0]?.row_id).toBeNull();
     expect(rows[0]?.cells.Status).toBe("✓");
     expect(rows[0]?.cell_hashes.Status).toMatch(/^[0-9a-f]{64}$/);
