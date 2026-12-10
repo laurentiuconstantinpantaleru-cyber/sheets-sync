@@ -94,7 +94,7 @@ describe("planTabSync (D-007, D-009, D-025)", () => {
     expect(result.keep.find((k) => k.rowId === "AAAAAAAAAA")?.adopt).toBe(false);
   });
 
-  it("a Pending deletion still missing is not reported again; one that reappears stays as it is (Q-017)", () => {
+  it("a Pending deletion still missing is not reported again; one that reappears is kept (D-026)", () => {
     const records = recordsOf(before).map((r) =>
       r.rowId === "BBBBBBBBBB" || r.rowId === "CCCCCCCCCC" ? { ...r, status: "pending_deletion" as const } : r,
     );
