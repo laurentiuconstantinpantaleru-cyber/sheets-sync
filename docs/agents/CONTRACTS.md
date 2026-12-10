@@ -22,8 +22,8 @@ None yet.
 
 ## External
 
-### Google Sheets API · the organization's sheet (planned)
-- **Interface:** Google Sheets API through the official `googleapis` package (D-015); version pinned when the project is scaffolded.
-- **We rely on:** reading and writing the sheet's rows (D-001). Columns: Q-011. Row identity: D-007. Auth: D-005 (sheet ID: Q-004).
-- **Known quirks:** people edit the sheet at any time (D-002); its columns can change (schema drift).
-- **Evidence:** none yet (no code); user answer at setup, 2026-12-10
+### Google Sheets API · the organization's sheet
+- **Interface:** Sheets API v4 through `@googleapis/sheets` (D-015), service account with the `spreadsheets` scope (D-005, D-016). Calls: `spreadsheets.get` (Tab titles, `sheetId`, column count), `values.get` (`FORMATTED_VALUE`; whole Tab, or one column with `majorDimension: COLUMNS`), `values.batchUpdate` (`RAW`, at most 200 cells per request), `spreadsheets.batchUpdate` (`appendDimension`, `addProtectedRange` with `warningOnly`) (D-027).
+- **We rely on:** `values.get` returning rows of strings and trimming trailing empty rows and cells; `RAW` writes storing text unparsed; quoted Tab names in A1 notation (`'Tab'!C2`, apostrophes doubled). Columns: Q-011. Row identity: D-007, D-025.
+- **Known quirks:** people edit the Sheet at any time (D-002); its columns can change (schema drift); writing outside a Tab's grid fails, so the grid is widened first; there is no conditional write, so the Row id column is re-read just before writing; quotas (per minute) answer 429, retried with backoff and `Retry-After` (D-027).
+- **Evidence:** `src/google/google-sheet.ts`, `src/google/client.ts`, `tests/unit/google/`; manual run against the test Sheet: pending (needs the service account).

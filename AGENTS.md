@@ -99,7 +99,8 @@ npm run build                   # build to dist/
 npm run dev                     # run (watch mode); GET /health
 npm test                        # test (integration tests need docker compose up -d)
 npm run lint                    # lint/types: ESLint + tsc --noEmit (D-021)
-npm run sync:fixtures           # read-only Sync run of the test Sheet (D-019)
+npm run sync:fixtures           # read-only Sync run of the CSV test Sheet (D-019)
+npm run sync:sheet -- Membri    # Sync run with Row ids on GOOGLE_SHEET_ID (D-025, D-027)
 # screenshot: not set yet (Q-007)
 python3 docs/agents/tools/ledger-lint.py --fix   # ledger check (runs today)
 ```

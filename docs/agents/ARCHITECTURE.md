@@ -11,8 +11,9 @@ both ways with an organization's Google Sheet (D-001). People keep editing the S
 Built so far (2026-12-10): the foundation; a read-only Sync slice that reads the fictitious
 test Sheet from CSV files into Snapshots (D-019); and the Row id slice (D-025): a Sync run
 that gives rows Row ids, writes them to the Sheet, and keeps records, Pending deletions,
-Conflicts and a log. The Sheet it writes to is only the in-memory test Sheet so far: no
-Google client yet. Cell values are not synced in either direction yet.
+Conflicts and a log. The Google adapter (`GoogleSheet`, D-027) reads and writes the real Sheet
+through the Sheets API; `npm run sync:sheet` runs it. Cell values are not synced in either
+direction yet; there is no schedule yet (D-006).
 
 ```text
 tests/fixtures/*.csv ──CsvSheetSource──▶ readTab ──▶ runReadOnlySync ──▶ MySQL (sync_runs, snapshots, snapshot_rows)
@@ -36,6 +37,7 @@ browser / Caddy ──▶ Fastify app (GET /health) ──▶ MySQL ping
 | Sheet writer | `src/sync/sheet-writer.ts` | the writes for Row ids: header, cells, warning-only protection (D-025) | the Sheet |
 | Row ids | `src/sync/row-id.ts` | 10-character Crockford base32 ids, never issued twice | — |
 | row classification | `src/sync/plan-tab-sync.ts` | pure: keep, new, duplicate, Conflict, Pending deletion, pause (D-009, D-011, D-025) | — |
+| Google adapter | `src/google/google-sheet.ts`, `client.ts`, `retry.ts`, `a1.ts`; `src/cli/sync-sheet.ts` | `SheetSource` + `SheetWriter` on the Sheets API: `FORMATTED_VALUE` reads, `RAW` writes in batches of 200, grid widening, warning-only protection, retries (D-027) | Google Sheets API |
 | Sync run with Row ids | `src/sync/run-sync.ts`, `src/sync/sync-run-store.ts` | reserve ids → check the Row id column is unchanged → write to the Sheet → save in one transaction | the Sheet, MySQL |
 
 ## Data flow
@@ -68,7 +70,7 @@ each Tab and inserts its `snapshots` row and `snapshot_rows`; it commits and mar
 | `PORT` | `.env` / server environment | `src/server.ts` | D-020 |
 | `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_DATABASE`, `MYSQL_USER`, `MYSQL_PASSWORD` | `.env` / server environment | app, migrations, Docker Compose | D-020 |
 | `MYSQL_ROOT_PASSWORD` | `.env` | Docker Compose only | the app never reads it |
-| `GOOGLE_APPLICATION_CREDENTIALS`, `GOOGLE_SHEET_ID` | `.env.example` only for now | (Google client, not built) | D-016 |
+| `GOOGLE_APPLICATION_CREDENTIALS`, `GOOGLE_SHEET_ID` | `.env` / server environment | `npm run sync:sheet` (`loadGoogleConfig`); not the web server yet | D-016, D-020 |
 
 ## Build, deploy, runtime
 Node 26; `npm run build` compiles `src/` to `dist/`. Local MySQL: `docker-compose.yml`
