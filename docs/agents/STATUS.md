@@ -23,7 +23,7 @@ Comanda e `npm run sync:sheet -- Membri Evenimente`. Numerele din `sync_runs` su
 | 9 | Undo la ștergerea de la pasul 6, apoi rulare. Așteptat: ștergerile în așteptare se anulează (D-026). | de făcut |
 | 10 | Valorile se salvează exact cum se văd în Sheet | verificat la rularea 1 |
 
-Opțional, după pasul 9: schimbă formatul afișat al unei coloane de date, apoi rulează. Dacă hash-ul fiecărui rând se schimbă, adaug Q-019.
+Opțional, după pasul 9: schimbă formatul afișat al unei coloane de date, apoi rulează. Dacă hash-ul fiecărui rând se schimbă, adaug o întrebare nouă în ledger.
 
 După test:
 - trec rezultatul în `CONTRACTS.md`, la dovezi;
