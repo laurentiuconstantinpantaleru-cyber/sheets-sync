@@ -3,3 +3,22 @@
 # status: draft (mock drawn) | approved (confirmed on the board) | implemented | deprecated (never delete an entry)
 # ID format: DS-ss-<name> (ss = sheets-sync). No screens yet.
 designs: []
+
+# ---------------------------------------------------------------------------
+# APPROVED screen list (2026-12-10, the user) — no mocks drawn yet.
+# - **Confirmed:** 2026-12-10
+# Source: the user's list of screens + docs/brief.md (README.md scope not written
+# yet: Q-011 open). Kept as comments because no mock exists yet;
+# an entry moves into `designs` (status draft) when its mock is drawn.
+#
+# - id: DS-ss-login              kind: screen  # sign-in for app users (not sheet editors, D-008); auth method: Q-012
+# - id: DS-ss-sheet-connect      kind: screen  # connect the sheet, pick tabs and ranges, header detection
+# - id: DS-ss-column-mapping     kind: screen  # map sheet columns to app fields, saved per tab
+# - id: DS-ss-import-report      kind: screen  # import quality report (invalid, duplicates, empty rows) + proposed normalizations, confirm
+# - id: DS-ss-conflict-queue     kind: screen  # conflicts waiting for a person (D-004): sheet value vs app value, resolve
+# - id: DS-ss-sync-log           kind: screen  # sync runs list, per-row / per-cell changes of a run, rollback with confirmation
+# - id: DS-ss-drift-remap        kind: screen  # schema drift detected: affected tab paused, proposed remap, confirm
+# - id: DS-ss-record-form        kind: screen  # form with validations for one record of a synced tab (fields: Q-011)
+# - id: DS-ss-reports            kind: screen  # reports and charts (which ones: Q-011)
+# - id: DS-ss-search             kind: screen  # search across synced records
+# ---------------------------------------------------------------------------

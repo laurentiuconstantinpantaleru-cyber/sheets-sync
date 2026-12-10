@@ -20,6 +20,7 @@
 - Q-009 · Which roles exist and what may each role do?
 - Q-010 · What is the visual style (colors, type, spacing), and is there a design board?
 - Q-011 · Which organization, which sheet and which tabs?
+- Q-012 · How do app users sign in (method, who creates accounts)?
 
 ---
 
@@ -78,9 +79,17 @@
 - **Status:** open
 - **Blocks:** DESIGN.md tokens and any UI work.
 - **Who answers:** the user
+- **Answered in part (2026-12-10, the user):** tone calm and clear, like a work tool; an own style, inspired by similar sync tools (not copied); main color blue; IBM Plex Sans + IBM Plex Mono; compact density; every status shows an icon and text, never color alone.
+- **Answered in part (2026-12-10, the user):** the token set in `docs/design/DESIGN.md` → Tokens is approved. Still open: the design board.
 
 ## Q-011 · Which organization, which sheet and which tabs?
 - **Status:** open
 - **Blocks:** Sheet columns, the column mapping and the real-sheet sync run (brief: SHEET.md, INTERVIEW.md).
 - **Who answers:** the user
 - **Note:** The brief leaves the organization to the student. The organization is not confirmed yet.
+
+## Q-012 · How do app users sign in (method, who creates accounts)?
+- **Status:** open
+- **Blocks:** DS-ss-login and access to every app screen.
+- **Who answers:** the user
+- **Note:** Sheet editors have no app account (D-008). Raised by the approved screen list (2026-12-10).

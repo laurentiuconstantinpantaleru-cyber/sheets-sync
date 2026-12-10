@@ -96,30 +96,97 @@ them; a ticket with UI has a design subtask instead (team addon).
 <!-- graffino-agentic:end -->
 
 ## Source
-- Design board: none yet (Q-010) (published from `mocks/`, never pulled)
+- Design board: none yet (Q-010, still open) (published from `mocks/`, never pulled)
 - Figma: none (regenerated on request)
-- Token source in code: none yet; no code exists (Q-003, Q-010)
+- Token source in code: none yet; no code exists (Q-003). Tokens below: approved 2026-12-10
 
 ## Tokens
-Not set yet (Q-010). Fill these tables from the token source once it exists.
+
+> **Status: approved (2026-12-10, the user).**
+> - **Confirmed:** 2026-12-10
+> From the style interview (Q-010): calm, clear tone, like a work tool; own style;
+> blue as the main color; IBM Plex Sans + IBM Plex Mono; compact density; every
+> state shown with an icon **and** text, never color alone. Contrast checked
+> (WCAG 2.x formula) for every text/background pair below, both themes.
 
 ### Color
+Blue is reserved for actions, links and focus. No status uses blue, so a status never
+looks like a button.
+
 | Token | Light | Dark | Use |
 |---|---|---|---|
+| `color.bg` | `#FFFFFF` | `#10141B` | page background |
+| `color.surface-subtle` | `#F5F7FA` | `#171C25` | table header, side panel |
+| `color.surface-raised` | `#FFFFFF` | `#1F2531` | cards, menus, dialogs |
+| `color.border` | `#E1E5EB` | `#2C3340` | dividers, table lines (decorative) |
+| `color.border-strong` | `#868F9E` | `#6A7385` | input borders (≥ 3:1) |
+| `color.text` | `#1A1F29` | `#E6E9EF` | body text |
+| `color.text-muted` | `#535C6C` | `#A0A8B6` | secondary text, timestamps |
+| `color.primary` | `#1D5BD0` | `#78A6FF` | primary button fill, links, selection |
+| `color.primary-hover` | `#1749A8` | `#9BBDFF` | primary hover / active |
+| `color.on-primary` | `#FFFFFF` | `#0A1020` | text and icons on `color.primary` |
+| `color.focus-ring` | `#1D5BD0` | `#78A6FF` | 2 px focus ring, 2 px offset |
+
+**Status colors.** Each status is a badge: icon + label + color. `fg` is used for the
+icon and the label; `bg` is the badge fill.
+
+| Status | Icon (shape) | Label | Light fg / bg | Dark fg / bg |
+|---|---|---|---|---|
+| `status.synced` | check in circle | Sincronizat | `#17733A` / `#E7F5EC` | `#5FCB82` / `#11291B` |
+| `status.pending` | clock | În așteptare | `#4F5868` / `#EDEFF3` | `#A0A8B6` / `#222834` |
+| `status.conflict` | two diverging arrows | Conflict | `#8A5000` / `#FFF3DC` | `#F2B552` / `#30240D` |
+| `status.error` | x in circle | Eroare | `#B42318` / `#FDECEA` | `#FF8A80` / `#3A1714` |
+| `status.drift` | columns with warning mark | Schema drift | `#6E36B8` / `#F3EDFC` | `#BFA2FF` / `#281D42` |
+
+Measured contrast, fg on its bg: light 5.26 · 6.23 · 5.92 · 5.75 · 6.36; dark 7.63 ·
+6.17 · 8.32 · 7.01 · 7.31. Each fg also passes ≥ 4.5:1 directly on `color.bg`.
+Labels are placeholders in Romanian; final wording follows CONTEXT.md and the UI
+language (not decided).
 
 ### Typography
+Families: **IBM Plex Sans** (UI text) and **IBM Plex Mono** (row ids, hashes, cell
+values in the sync log, snapshot versions). Both are open source (SIL OFL) and cover
+Romanian diacritics (ă â î ș ț). Fallback: `system-ui, sans-serif` and `ui-monospace,
+monospace`.
+
 | Token | Family | Size / line height | Weight | Use |
 |---|---|---|---|---|
+| `type.h1` | Plex Sans | 24 / 32 px | 600 | the one primary heading per screen |
+| `type.h2` | Plex Sans | 18 / 26 px | 600 | section heading |
+| `type.body` | Plex Sans | 14 / 20 px | 400 | body text, forms |
+| `type.body-strong` | Plex Sans | 14 / 20 px | 500 | labels, buttons |
+| `type.table` | Plex Sans | 13 / 20 px | 400 | table cells (compact) |
+| `type.caption` | Plex Sans | 12 / 16 px | 400 | helper text, timestamps, badges |
+| `type.mono` | Plex Mono | 13 / 20 px | 400 | ids, hashes, raw cell values |
 
 ### Spacing
+Compact density, 4 px base.
+
 | Token | Value |
 |---|---|
+| `space.1` | 4 px |
+| `space.2` | 8 px |
+| `space.3` | 12 px |
+| `space.4` | 16 px |
+| `space.5` | 24 px |
+| `space.6` | 32 px |
+| `space.7` | 48 px |
+| `size.row` | 32 px (table row height) |
+| `size.control` | 32 px (input / button height; touch targets padded to 44 px) |
 
 ### Radius, shadow, motion
 | Token | Value | Use |
 |---|---|---|
+| `radius.sm` | 4 px | inputs, buttons, table cells |
+| `radius.md` | 6 px | cards, dialogs, menus |
+| `radius.pill` | 999 px | status badges |
+| `shadow.overlay` | `0 4px 16px rgb(0 0 0 / 0.12)` light, `0 4px 16px rgb(0 0 0 / 0.5)` dark | menus, dialogs only |
+| `motion.fast` | 120 ms ease-out | hover, focus |
+| `motion.base` | 200 ms ease-out | panels, dialogs; 0 ms under reduced motion |
 
 ### Breakpoints / window sizes
+Not set: the devices and smallest supported width depend on who uses the app (Q-008).
+
 | Name | Min | Max |
 |---|---|---|
 
