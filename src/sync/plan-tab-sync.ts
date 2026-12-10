@@ -52,9 +52,11 @@ export type TabPlan =
       conflicts: PlannedConflict[];
       /** Row ids of active records whose row is gone (D-009). */
       pendingDeletions: string[];
+      /** Row ids of Pending deletions that are back in the Sheet (D-026). */
+      reactivations: string[];
     };
 
-/** Decides, for one Tab, what happens to each row by its Row id (D-007, D-009, D-011, D-025). */
+/** Decides, for one Tab, what happens to each row by its Row id (D-007, D-009, D-011, D-025, D-026). */
 export function planTabSync({ content, records, isIssuedHere }: PlanInput): TabPlan {
   if (content.idColumn === null && records.length > 0) {
     return { kind: "paused", reason: "row_id_column_missing" };
@@ -119,5 +121,6 @@ export function planTabSync({ content, records, isIssuedHere }: PlanInput): TabP
     newRows,
     conflicts,
     pendingDeletions: missing.map((r) => r.rowId),
+    reactivations: [...groups.keys()].filter((id) => byId.get(id)?.status === "pending_deletion"),
   };
 }

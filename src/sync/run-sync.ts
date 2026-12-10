@@ -49,7 +49,7 @@ export class SheetChangedError extends Error {
 }
 
 /**
- * One Sync run with Row ids (D-007, D-009, D-011, D-025). Order, so a failure halfway leaves
+ * One Sync run with Row ids (D-007, D-009, D-011, D-025, D-026). Order, so a failure halfway leaves
  * no inconsistent state:
  * 1. read every Tab and decide what to do (planTabSync);
  * 2. reserve the new Row ids in `issued_row_ids` and commit, so an id is never issued twice;
@@ -233,6 +233,14 @@ async function saveTab(conn: mysql.PoolConnection, syncRunId: number, w: TabWork
       rowId,
     ]);
     await event("pending_deletion", rowId, null);
+  }
+
+  for (const rowId of plan.reactivations) {
+    await conn.query("UPDATE records SET status = 'active', updated_sync_run_id = ? WHERE row_id = ?", [
+      syncRunId,
+      rowId,
+    ]);
+    await event("pending_deletion_cancelled", rowId, null);
   }
 
   // A Conflict already open for the same row is not queued again.
