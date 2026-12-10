@@ -25,6 +25,11 @@
 - D-016 · Google configuration comes from environment variables checked at startup: GOOGLE_APPLICATION_CREDENTIALS and GOOGLE_SHEET_ID
 - D-017 · App users sign in with email and password; only an admin creates accounts
 - D-018 · What each role may do in the app's own functions; one role per account
+- D-019 · The read-only sync slice stores a Snapshot per Tab per Sync run; records with identity come with the id write-back
+- D-020 · Configuration variable names for MySQL and the server
+- D-021 · Lint is ESLint with typescript-eslint plus `tsc --noEmit`; no Prettier
+- D-022 · `GET /health` checks the Database and answers 503 without details when it is unreachable
+- D-023 · A duplicated or empty header, or content beyond the header, stops the Tab with an error
 
 ---
 
@@ -36,6 +41,7 @@
 - **Rejected:** One-way import or export (not what the project asks for).
 - **Evidence:** user answer at setup, 2026-12-10 (no code yet)
 - **Source:** user · confidence high
+- **Confirmed:** 2026-12-10
 
 ## D-002 · The Google Sheet stays editable by people; the app never takes it over
 - **Status:** approved
@@ -45,6 +51,7 @@
 - **Rejected:** none recorded.
 - **Evidence:** user answer at setup, 2026-12-10 (no code yet)
 - **Source:** user · confidence high
+- **Confirmed:** 2026-12-10
 
 ## D-003 · The app is written in Node.js / TypeScript
 - **Status:** approved
@@ -54,6 +61,7 @@
 - **Rejected:** Python, PHP / Laravel (offered at setup, not chosen).
 - **Evidence:** user answer at setup, 2026-12-10 (no code yet)
 - **Source:** user · confidence high
+- **Confirmed:** 2026-12-10
 
 ## D-004 · Conflict policy is configurable per tab; the default is "ask a person"
 - **Status:** approved
@@ -63,6 +71,7 @@
 - **Rejected:** Silent overwrite (last write wins without a record).
 - **Evidence:** user answer, 2026-12-10 (no code yet)
 - **Source:** user · confidence high
+- **Confirmed:** 2026-12-10
 
 ## D-005 · The app authenticates to Google with a service account, no OAuth
 - **Status:** approved
@@ -72,6 +81,7 @@
 - **Rejected:** User OAuth.
 - **Evidence:** user answer, 2026-12-10 (no code yet)
 - **Source:** user · confidence high
+- **Confirmed:** 2026-12-10
 
 ## D-006 · A sync runs every 5 minutes, and on demand by a sync administrator or an admin
 - **Status:** approved
@@ -91,6 +101,7 @@
 - **Rejected:** Row number as identity.
 - **Evidence:** user answer, 2026-12-10 (no code yet)
 - **Source:** user · confidence high
+- **Confirmed:** 2026-12-10
 
 ## D-008 · Four roles: sheet editor, user, sync administrator, admin
 - **Status:** approved
@@ -244,5 +255,62 @@
 - **Why:** The user's answer to the part of Q-009 that does not depend on the organization.
 - **Rejected:** none recorded.
 - **Evidence:** user answer, 2026-12-10 (no code yet)
+- **Source:** user · confidence high
+- **Confirmed:** 2026-12-10
+
+## D-019 · The read-only sync slice stores a Snapshot per Tab per Sync run; records with identity come with the id write-back
+- **Status:** approved
+- **Date:** 2026-12-10
+- **Rule:**
+  - Until the app can write Row ids into the Sheet (D-007), a sync only reads: each Tab is stored as a Snapshot of the Sync run, with its cells keyed by header, the row's position, a hash per row and per cell, and the Row id if the Sheet already has one (otherwise `NULL`).
+  - The position is information, never identity. No records are created from a Snapshot yet.
+  - Values are stored exactly as read; no Normalization (Q-015).
+  - The row hash is computed over header–value pairs sorted by header, so a moved column (D-011) does not change it.
+  - A whole Sync run is written in one transaction; on error nothing is saved and the run is marked failed.
+- **Why:** Saving records without being able to write their ids back would duplicate them on the next run; the brief requires idempotent sync and Snapshots with hashes.
+- **Rejected:** Fixture copies with a pre-filled id column (simulates a write-back that does not exist yet).
+- **Evidence:** user answer (foundation plan), 2026-12-10 (no code yet)
+- **Source:** user · confidence high
+- **Confirmed:** 2026-12-10
+
+## D-020 · Configuration variable names for MySQL and the server
+- **Status:** approved
+- **Date:** 2026-12-10
+- **Rule:**
+  - `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_DATABASE`, `MYSQL_USER`, `MYSQL_PASSWORD`, `MYSQL_ROOT_PASSWORD` (the same names the MySQL image reads, so one `.env` serves the app and Docker Compose), and `PORT`.
+  - All are checked at startup like D-016. The Google variables (D-016) become required when the app first reads them (the Google client); until then they appear only in `.env.example`.
+- **Why:** Approved with the foundation plan.
+- **Rejected:** none recorded.
+- **Evidence:** user answer (foundation plan), 2026-12-10 (no code yet)
+- **Source:** user · confidence high
+- **Confirmed:** 2026-12-10
+
+## D-021 · Lint is ESLint with typescript-eslint plus `tsc --noEmit`; no Prettier
+- **Status:** approved
+- **Date:** 2026-12-10
+- **Rule:** `npm run lint` runs ESLint (flat config, `typescript-eslint`) and `tsc --noEmit`. No formatter is added.
+- **Why:** Approved with the foundation plan.
+- **Rejected:** Prettier (not asked for).
+- **Evidence:** user answer (foundation plan), 2026-12-10 (no code yet)
+- **Source:** user · confidence high
+- **Confirmed:** 2026-12-10
+
+## D-022 · `GET /health` checks the Database and answers 503 without details when it is unreachable
+- **Status:** approved
+- **Date:** 2026-12-10
+- **Rule:** `GET /health` answers 200 `{"status":"ok"}` when the Database answers a ping, and 503 `{"status":"error"}` otherwise. The response never contains the error's message.
+- **Why:** Approved with the foundation plan.
+- **Rejected:** none recorded.
+- **Evidence:** user answer (foundation plan), 2026-12-10 (no code yet)
+- **Source:** user · confidence high
+- **Confirmed:** 2026-12-10
+
+## D-023 · A duplicated or empty header, or content beyond the header, stops the Tab with an error
+- **Status:** approved
+- **Date:** 2026-12-10
+- **Rule:** When a Tab is read, a duplicated or empty header cell, or a non-empty cell to the right of the last header, stops that Tab with an error naming the problem. Rows shorter than the header are padded with empty values; fully empty rows are skipped and counted.
+- **Why:** Silently dropping or merging cells could lose data.
+- **Rejected:** none recorded.
+- **Evidence:** user answer (foundation plan), 2026-12-10 (no code yet)
 - **Source:** user · confidence high
 - **Confirmed:** 2026-12-10
