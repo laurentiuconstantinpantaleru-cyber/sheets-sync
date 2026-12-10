@@ -16,7 +16,12 @@ export async function migrate(config: MysqlConfig, dir: string, clock: Clock): P
   const files = listMigrations(dir);
 
   // A separate connection: only migrations may send several statements at once.
-  const conn = await mysql.createConnection({ ...config, multipleStatements: true, timezone: "Z" });
+  const conn = await mysql.createConnection({
+    ...config,
+    multipleStatements: true,
+    timezone: "Z",
+    allowPublicKeyRetrieval: true, // D-024
+  });
   try {
     await conn.query(
       `CREATE TABLE IF NOT EXISTS schema_migrations (

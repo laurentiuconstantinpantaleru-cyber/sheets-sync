@@ -30,6 +30,7 @@
 - D-021 · Lint is ESLint with typescript-eslint plus `tsc --noEmit`; no Prettier
 - D-022 · `GET /health` checks the Database and answers 503 without details when it is unreachable
 - D-023 · A duplicated or empty header, or content beyond the header, stops the Tab with an error
+- D-024 · MySQL connections use caching_sha2_password with allowPublicKeyRetrieval; MySQL is never reachable from outside
 
 ---
 
@@ -312,5 +313,17 @@
 - **Why:** Silently dropping or merging cells could lose data.
 - **Rejected:** none recorded.
 - **Evidence:** user answer (foundation plan), 2026-12-10 (no code yet)
+- **Source:** user · confidence high
+- **Confirmed:** 2026-12-10
+
+## D-024 · MySQL connections use caching_sha2_password with allowPublicKeyRetrieval; MySQL is never reachable from outside
+- **Status:** approved
+- **Date:** 2026-12-10
+- **Rule:**
+  - The app's pool and the migration connection set `allowPublicKeyRetrieval: true`, so `mysql2` can authenticate with MySQL 8.4's default `caching_sha2_password` without TLS.
+  - This is safe only while MySQL is reachable solely on `127.0.0.1` (local) or the internal Docker network (production, D-012). MySQL's port is never published on a public interface; if it ever must be, switch to TLS first.
+- **Why:** Without it the first connection fails (`PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED`); the user chose this over TLS, 2026-12-10.
+- **Rejected:** TLS with MySQL's generated certificate (more setup in Compose, locally and on the server); `mysql_native_password` (disabled by default and deprecated in 8.4).
+- **Evidence:** user answer, 2026-12-10; `src/db/pool.ts`, `src/db/migrate.ts`
 - **Source:** user · confidence high
 - **Confirmed:** 2026-12-10

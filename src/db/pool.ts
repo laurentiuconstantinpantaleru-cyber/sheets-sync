@@ -14,6 +14,8 @@ export function createPool(config: MysqlConfig): mysql.Pool {
     connectionLimit: 5,
     timezone: "Z",
     charset: "utf8mb4",
+    // D-024: MySQL is reached only on 127.0.0.1 or the internal Docker network.
+    allowPublicKeyRetrieval: true,
   });
 }
 
