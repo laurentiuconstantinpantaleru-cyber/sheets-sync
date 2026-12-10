@@ -4,7 +4,9 @@ import type { SheetsApi } from "./google-sheet.ts";
 
 /** Binds SheetsApi to the real Sheets API v4 with the service account (D-005, D-016). */
 export function createSheetsApi(config: GoogleConfig): SheetsApi {
-  const googleAuth = new auth.GoogleAuth({
+  // JWT accepts only a service account key, unlike GoogleAuth({ keyFile }), which accepts
+  // any credential type from the file and is deprecated for that reason.
+  const googleAuth = new auth.JWT({
     keyFile: config.credentialsPath,
     scopes: ["https://www.googleapis.com/auth/spreadsheets"],
   });
