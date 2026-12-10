@@ -56,3 +56,20 @@ export function loadConfig(env: Env = process.env): Config {
   }
   return config;
 }
+
+export interface GoogleConfig {
+  /** Path to the service account's JSON key, outside the repo (D-005, D-016). */
+  credentialsPath: string;
+  sheetId: string;
+}
+
+/** The Google variables (D-016): required only where the app talks to Google (D-020). */
+export function loadGoogleConfig(env: Env = process.env): GoogleConfig {
+  const missing = ["GOOGLE_APPLICATION_CREDENTIALS", "GOOGLE_SHEET_ID"].filter(
+    (name) => env[name] === undefined || env[name] === "",
+  );
+  if (missing.length > 0) {
+    throw new ConfigError(`Invalid configuration: ${missing.map((name) => `${name} is missing`).join("; ")}`);
+  }
+  return { credentialsPath: env.GOOGLE_APPLICATION_CREDENTIALS!, sheetId: env.GOOGLE_SHEET_ID! };
+}

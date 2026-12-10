@@ -13,7 +13,8 @@
     "test": "vitest run",
     "lint": "eslint . && tsc --noEmit",
     "migrate": "node --env-file-if-exists=.env src/db/migrate-cli.ts",
-    "sync:fixtures": "node --env-file-if-exists=.env src/cli/sync-fixtures.ts Membri=tests/fixtures/test-sheet.membri.csv Evenimente=tests/fixtures/test-sheet.evenimente.csv"
+    "sync:fixtures": "node --env-file-if-exists=.env src/cli/sync-fixtures.ts Membri=tests/fixtures/test-sheet.membri.csv Evenimente=tests/fixtures/test-sheet.evenimente.csv",
+    "sync:sheet": "node --env-file-if-exists=.env src/cli/sync-sheet.ts"
   },
   "dependencies": {
     "@googleapis/sheets": "^18.1.3",
