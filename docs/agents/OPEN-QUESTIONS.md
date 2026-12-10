@@ -80,6 +80,7 @@
 - **Blocks:** Roles, forms and reports.
 - **Who answers:** the user / the brief
 - **Answered in part (2026-12-10, the user):** the four roles (D-008); a sync administrator or an admin confirms or rejects a pending deletion (D-009) starts a rollback (D-010) and confirms a remap (D-011). Still open: everything else each role may see and edit.
+- **Answered in part (2026-12-10, the user):** the app's own functions per role: D-018. Still open: which fields of the organization's tabs each role may see and edit (depends on Q-011).
 
 ## Q-010 · What is the visual style (colors, type, spacing), and is there a design board?
 - **Status:** open

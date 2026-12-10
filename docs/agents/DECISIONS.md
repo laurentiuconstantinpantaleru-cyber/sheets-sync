@@ -12,7 +12,7 @@
 - D-003 · The app is written in Node.js / TypeScript
 - D-004 · Conflict policy is configurable per tab; the default is "ask a person"
 - D-005 · The app authenticates to Google with a service account, no OAuth
-- D-006 · A sync runs every 5 minutes, and on demand by a sync administrator
+- D-006 · A sync runs every 5 minutes, and on demand by a sync administrator or an admin
 - D-007 · Row identity is an app-generated id column in the sheet, never the row number
 - D-008 · Four roles: sheet editor, user, sync administrator, admin
 - D-009 · A row id missing from the sheet becomes a pending deletion; the rest of the tab keeps syncing
@@ -24,6 +24,7 @@
 - D-015 · Stack: Fastify + Eta, npm, Vitest with a FakeClock, MySQL 8.4 via mysql2 with numbered SQL migrations, googleapis
 - D-016 · Google configuration comes from environment variables checked at startup: GOOGLE_APPLICATION_CREDENTIALS and GOOGLE_SHEET_ID
 - D-017 · App users sign in with email and password; only an admin creates accounts
+- D-018 · What each role may do in the app's own functions; one role per account
 
 ---
 
@@ -72,14 +73,15 @@
 - **Evidence:** user answer, 2026-12-10 (no code yet)
 - **Source:** user · confidence high
 
-## D-006 · A sync runs every 5 minutes, and on demand by a sync administrator
+## D-006 · A sync runs every 5 minutes, and on demand by a sync administrator or an admin
 - **Status:** approved
 - **Date:** 2026-12-10
-- **Rule:** A scheduled sync runs every 5 minutes. A sync administrator can also start a sync on demand.
-- **Why:** The brief asks for scheduled and on-demand sync (Q-005).
+- **Rule:** A scheduled sync runs every 5 minutes. A sync administrator or an admin can also start a sync on demand (D-018).
+- **Why:** The brief asks for scheduled and on-demand sync (Q-005); the admin was added with Q-009 (2026-12-10).
 - **Rejected:** none recorded.
 - **Evidence:** user answer, 2026-12-10 (no code yet)
 - **Source:** user · confidence high
+- **Confirmed:** 2026-12-10
 
 ## D-007 · Row identity is an app-generated id column in the sheet, never the row number
 - **Status:** approved
@@ -219,6 +221,28 @@
   - After 5 wrong passwords in a row, the account is locked for 15 minutes.
 - **Why:** The user's answer to Q-012.
 - **Rejected:** Sign-in with Google (needs OAuth and a Google account per user).
+- **Evidence:** user answer, 2026-12-10 (no code yet)
+- **Source:** user · confidence high
+- **Confirmed:** 2026-12-10
+
+## D-018 · What each role may do in the app's own functions; one role per account
+- **Status:** approved
+- **Date:** 2026-12-10
+- **Rule:** Each account has exactly one role (D-008). Sheet editors have no account.
+
+  | Action | user | sync administrator | admin |
+  |---|---|---|---|
+  | See sync status and the history of sync runs | yes | yes | yes |
+  | See and edit records through forms (which fields: Q-009 / Q-011) | yes | yes | yes |
+  | Start a sync on demand (D-006) | no | yes | yes |
+  | See and resolve the conflict queue | no | yes | yes |
+  | Confirm or reject pending deletions and remaps, roll back a sync run (D-009, D-010, D-011) | no | yes | yes |
+  | Choose tabs, the column mapping and each tab's conflict policy (D-004) | no | yes | yes |
+  | Create accounts, assign roles, reset passwords (D-017) | no | no | yes |
+
+  The sync run's log records which account took each sync-administration action.
+- **Why:** The user's answer to the part of Q-009 that does not depend on the organization.
+- **Rejected:** none recorded.
 - **Evidence:** user answer, 2026-12-10 (no code yet)
 - **Source:** user · confidence high
 - **Confirmed:** 2026-12-10
