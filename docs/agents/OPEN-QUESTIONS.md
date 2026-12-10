@@ -1,0 +1,74 @@
+# Open questions — sheets-sync
+
+<!-- graffino-agentic:begin v1 -->
+> Unknowns. Work that depends on an open question is out of scope until it is
+> answered. Only the user answers; an agent never answers by guessing. An agent may
+> write a `Proposed answer` the evidence supports; the question stays
+> `investigating` until the user confirms it.
+> Answered entries stay, with the answer and date, and usually become a D- or PATTERN-.
+<!-- graffino-agentic:end -->
+
+## Index
+- Q-001 · Where is the project brief (docs/brief.md) with the full sheet?
+- Q-002 · Which side wins when the sheet and the database change the same record, and what goes into the conflict queue?
+- Q-003 · Which web framework, package manager, test runner and MySQL access layer (ORM, migrations)?
+- Q-004 · How does the app authenticate to Google (service account or user OAuth), and where is the sheet ID configured?
+- Q-005 · What starts a sync run (schedule, manual button, sheet change trigger) and how often?
+- Q-006 · How is a sheet row matched to a database record (stable ID column, row number, key columns)?
+- Q-007 · How do we screenshot this app?
+- Q-008 · Who uses the app, where does it run, and how is it released?
+- Q-009 · Which roles exist and what may each role do?
+- Q-010 · What is the visual style (colors, type, spacing), and is there a design board?
+
+---
+
+## Q-001 · Where is the project brief (docs/brief.md) with the full sheet?
+- **Status:** open
+- **Blocks:** Sheet columns, scope and acceptance criteria for every feature.
+- **Who answers:** the user
+- **Note:** `docs/brief.md` is named as the brief but is not in the repo.
+
+## Q-002 · Which side wins when the sheet and the database change the same record, and what goes into the conflict queue?
+- **Status:** open
+- **Blocks:** The conflict queue and the sync algorithm.
+- **Who answers:** the user / the brief
+
+## Q-003 · Which web framework, package manager, test runner and MySQL access layer (ORM, migrations)?
+- **Status:** open
+- **Blocks:** All commands in AGENTS.md section 2, the layout and the first code.
+- **Who answers:** the user
+
+## Q-004 · How does the app authenticate to Google (service account or user OAuth), and where is the sheet ID configured?
+- **Status:** open
+- **Blocks:** Any call to the Google Sheets API.
+- **Who answers:** the user
+
+## Q-005 · What starts a sync run (schedule, manual button, sheet change trigger) and how often?
+- **Status:** open
+- **Blocks:** The sync runner and its scheduling.
+- **Who answers:** the user / the brief
+
+## Q-006 · How is a sheet row matched to a database record (stable ID column, row number, key columns)?
+- **Status:** open
+- **Blocks:** Bidirectional sync, conflict detection and rollback.
+- **Who answers:** the user / the brief
+
+## Q-007 · How do we screenshot this app?
+- **Status:** open
+- **Blocks:** Design step 5 (screenshots) and the definition of done; depends on Q-003.
+- **Who answers:** the user
+
+## Q-008 · Who uses the app, where does it run, and how is it released?
+- **Status:** open
+- **Blocks:** AGENTS.md sections 1 and 5, deploy.
+- **Who answers:** the user
+
+## Q-009 · Which roles exist and what may each role do?
+- **Status:** open
+- **Blocks:** Roles, forms and reports.
+- **Who answers:** the user / the brief
+
+## Q-010 · What is the visual style (colors, type, spacing), and is there a design board?
+- **Status:** open
+- **Blocks:** DESIGN.md tokens and any UI work.
+- **Who answers:** the user
