@@ -1,0 +1,8 @@
+Eveniment,Data,Locație,Organizator,Participanți,Confirmat
+Test Eveniment 1,10.12.2026,Test Sala A,Test Membru 1,20,da
+Test Eveniment 2,2026-12-15,Test Sala B,Test Membru 2,35,TRUE
+Test Eveniment 3,20/12/26,Test Sala A,Test Membru 5,12,nu
+,,,,,
+Test Eveniment 4,22 dec,Test Sala C,Test Membru 6,8,FALSE
+Test Eveniment 2,2026-12-15,Test Sala B,Test Membru 2,35,TRUE
+Test Eveniment 5,05.01.2027,Test Sala B,Test Membru 8,,da

@@ -1,0 +1,12 @@
+Nume,Telefon,Email,Data înscrierii,Cotizație plătită,Status
+Test Membru 1,0700000001,test.membru1@example.com,10.12.2026,da,plătit
+Test Membru 2,0700000002,test.membru2@example.com,2026-12-10,TRUE,Platit
+Test Membru 3,0700000003,test.membru3@example.com,10/12/26,nu,neplătit
+Test Membru 4,0700000004,test.membru4@example.com,10 dec,FALSE,neplătit
+,,,,,
+Test Membru 5,0700000005,test.membru5@example.com,11.12.2026,Da,achitat
+Test Membru 6,0700000006,test.membru6@example.com,2026-12-11,true,✓
+Test Membru 2,0700000002,test.membru2@example.com,2026-12-10,TRUE,Platit
+Test Membru 7,0700000007,test.membru7@example.com,12/12/26,NU,neplătit
+,,,,,
+Test Membru 8,0700000008,test.membru8@example.com,12 dec,da,plătit
