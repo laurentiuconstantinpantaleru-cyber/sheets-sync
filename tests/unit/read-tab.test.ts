@@ -98,3 +98,40 @@ describe("readTab rules (D-019, D-023)", () => {
     expect(tab.rows[0]?.rowId).toBeNull();
   });
 });
+
+describe("readTab with the Row id column (D-025)", () => {
+  const ID = "ID sync (nu modificați)";
+
+  it("finds the Row id column, keeps it out of the cells and reads each Row id", () => {
+    const tab = readTab([["A", "B", ID], ["1", "2", "ABCDEFGHJK"], ["3", "4", ""]]);
+    expect(tab.headers).toEqual(["A", "B"]);
+    expect(tab.idColumn).toBe(2);
+    expect(tab.rows[0]?.rowId).toBe("ABCDEFGHJK");
+    expect(tab.rows[0]?.cells).toEqual({ A: "1", B: "2" });
+    expect(tab.rows[1]?.rowId).toBeNull();
+  });
+
+  it("finds the Row id column after it was moved (D-011)", () => {
+    const tab = readTab([[ID, "A"], ["ABCDEFGHJK", "1"]]);
+    expect(tab.idColumn).toBe(0);
+    expect(tab.rows[0]?.cells).toEqual({ A: "1" });
+  });
+
+  it("does not let the Row id change the row hash", () => {
+    const withId = readTab([["A", ID], ["1", "ABCDEFGHJK"]]).rows[0];
+    const without = readTab([["A"], ["1"]]).rows[0];
+    expect(withId?.rowHash).toBe(without?.rowHash);
+  });
+
+  it("recognizes the header only by exact match", () => {
+    const tab = readTab([["A", "ID sync (nu modificati)"], ["1", "x"]]);
+    expect(tab.idColumn).toBeNull();
+    expect(tab.headers).toEqual(["A", "ID sync (nu modificati)"]);
+  });
+
+  it("reports no Row id column and the first free column when there is none", () => {
+    const tab = readTab([["A", "B", ""], ["1", "2"]]);
+    expect(tab.idColumn).toBeNull();
+    expect(tab.nextColumn).toBe(2);
+  });
+});
