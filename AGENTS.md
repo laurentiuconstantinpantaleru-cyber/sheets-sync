@@ -113,7 +113,8 @@ python3 docs/agents/tools/ledger-lint.py --fix   # ledger check (runs today)
   Sync runs), `cli/` (commands).
 - `migrations/` — numbered SQL migrations `NNNN_name.sql`.
 - `tests/unit/` (no MySQL), `tests/integration/` (MySQL test database
-  `sheets_sync_test`), `tests/fixtures/` (the fictitious test Sheet).
+  `sheets_sync_test`), `tests/fixtures/` (the fictitious test Sheet), `tests/fakes/`
+  (the in-memory Sheet).
 - `docker-compose.yml`, `docker/mysql/` — local MySQL only.
 
 ## 4. Rules for this repo

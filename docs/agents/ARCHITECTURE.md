@@ -8,13 +8,18 @@
 ## Overview
 A Node.js / TypeScript app (D-003, D-015) with its own MySQL database, to be kept in sync
 both ways with an organization's Google Sheet (D-001). People keep editing the Sheet (D-002).
-Built so far (2026-12-10): the foundation and a read-only Sync slice that reads the
-fictitious test Sheet from CSV files into Snapshots (D-019). No Google client, no writes to
-the Sheet, no records with identity yet.
+Built so far (2026-12-10): the foundation; a read-only Sync slice that reads the fictitious
+test Sheet from CSV files into Snapshots (D-019); and the Row id slice (D-025): a Sync run
+that gives rows Row ids, writes them to the Sheet, and keeps records, Pending deletions,
+Conflicts and a log. The Sheet it writes to is only the in-memory test Sheet so far: no
+Google client yet. Cell values are not synced in either direction yet.
 
 ```text
 tests/fixtures/*.csv ──CsvSheetSource──▶ readTab ──▶ runReadOnlySync ──▶ MySQL (sync_runs, snapshots, snapshot_rows)
                        (SheetSource)                      ▲ Clock
+Sheet (SheetSource + SheetWriter) ──▶ readTab ──▶ planTabSync ──▶ runSync ──▶ MySQL (records, issued_row_ids,
+                ▲                                                  │         conflicts, sync_run_events, snapshots)
+                └──────── Row id column, Row ids, protection ◀─────┘
 browser / Caddy ──▶ Fastify app (GET /health) ──▶ MySQL ping
 ```
 
@@ -27,10 +32,21 @@ browser / Caddy ──▶ Fastify app (GET /health) ──▶ MySQL ping
 | migrations | `src/db/migrate.ts`, `migrations/` | applies numbered SQL files once, in order | MySQL |
 | Sheet sources | `src/sync/sheet-source.ts`, `csv-sheet-source.ts` | a Tab as `string[][]` (the Google API's shape); CSV for the test Sheet | files |
 | Tab reading | `src/sync/read-tab.ts` | header checks (D-023), Snapshot rows with row and cell hashes | — |
-| read-only Sync run | `src/sync/run-read-only.ts`, `src/cli/sync-fixtures.ts` | one Sync run, all Snapshots in one transaction (D-019) | MySQL |
+| read-only Sync run | `src/sync/run-read-only.ts`, `src/cli/sync-fixtures.ts` | one Sync run, all Snapshots in one transaction (D-019); for sources the app cannot write to | MySQL |
+| Sheet writer | `src/sync/sheet-writer.ts` | the writes for Row ids: header, cells, warning-only protection (D-025) | the Sheet |
+| Row ids | `src/sync/row-id.ts` | 10-character Crockford base32 ids, never issued twice | — |
+| row classification | `src/sync/plan-tab-sync.ts` | pure: keep, new, duplicate, Conflict, Pending deletion, pause (D-009, D-011, D-025) | — |
+| Sync run with Row ids | `src/sync/run-sync.ts`, `src/sync/sync-run-store.ts` | reserve ids → check the Row id column is unchanged → write to the Sheet → save in one transaction | the Sheet, MySQL |
 
 ## Data flow
-A read-only Sync run inserts a `sync_runs` row (`running`), then in one transaction reads
+**Sync run with Row ids** (`runSync`): reads every Tab and classifies its rows; reserves the
+new Row ids in `issued_row_ids` and commits them (an id is spent even if the run fails);
+re-reads each Row id column and writes to the Sheet only if it is unchanged; then saves
+Snapshots, records, Pending deletions, Conflicts (not queued twice) and events in one
+transaction. If that transaction fails after the Sheet write, the next run adopts the issued
+ids it finds (`record_adopted`).
+
+**Read-only Sync run**: A read-only Sync run inserts a `sync_runs` row (`running`), then in one transaction reads
 each Tab and inserts its `snapshots` row and `snapshot_rows`; it commits and marks the run
 `succeeded`, or rolls back and marks it `failed` with the error message.
 
@@ -41,6 +57,10 @@ each Tab and inserts its `snapshots` row and `snapshot_rows`; it commits and mar
 | `schema_migrations` | MySQL | migration runner | applied migration files |
 | `sync_runs` | MySQL | Sync | one row per Sync run |
 | `snapshots`, `snapshot_rows` | MySQL | Sync | a Tab per Sync run; cells as JSON by header; `position` is not identity (D-019) |
+| `records` | MySQL | Sync | one per Row id; `sheet_row_hash` = content last seen in the Sheet; `active` / `pending_deletion` |
+| `issued_row_ids` | MySQL | Sync | every Row id ever issued; never issued twice |
+| `conflicts` | MySQL | Sync | the Conflict queue (no screen yet): `row_id_cleared`, `row_id_changed`, `unknown_row_id` |
+| `sync_run_events` | MySQL | Sync | the Sync run's log |
 
 ## Configuration
 | Name | Where set | Used by | Notes |
