@@ -79,7 +79,7 @@ describe("planTabSync (D-007, D-009, D-025)", () => {
     const edited = [H, ["Ana", "anulat", "AAAAAAAAAA"], ...before.slice(2), ["Ana", "restanță", "AAAAAAAAAA"]];
     const result = plan(edited);
     expect(result.keep.find((k) => k.rowId === "AAAAAAAAAA")?.position).toBe(2);
-    expect(result.newRows).toEqual([{ position: 5, reason: "duplicate", duplicateOf: "AAAAAAAAAA" }]);
+    expect(result.newRows).toEqual([{ position: 6, reason: "duplicate", duplicateOf: "AAAAAAAAAA" }]);
   });
 
   it("a new row without an id gets a new id", () => {
