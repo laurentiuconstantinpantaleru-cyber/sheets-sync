@@ -18,6 +18,7 @@
 - D-009 · A row id missing from the sheet becomes a pending deletion; the rest of the tab keeps syncing
 - D-010 · Rollback restores only unchanged cells, runs as a new sync run, and is done by a sync administrator or an admin
 - D-011 · Columns are mapped by header; schema drift pauses only the affected tab until a remap is confirmed
+- D-012 · The app runs as its own Docker Compose project on the user's existing EC2 server, behind the existing Caddy
 
 ---
 
@@ -125,6 +126,23 @@
   Only the affected tab pauses; other tabs keep syncing. A sync administrator or an admin confirms the remap; the tab then resumes.
 - **Why:** The brief asks that schema drift is detected, the affected sync stops, a remap is proposed and no data is lost.
 - **Rejected:** Mapping by column position; pausing every tab on any drift.
+- **Evidence:** user answer, 2026-12-10 (no code yet)
+- **Source:** user · confidence high
+- **Confirmed:** 2026-12-10
+
+## D-012 · The app runs as its own Docker Compose project on the user's existing EC2 server, behind the existing Caddy
+- **Status:** approved
+- **Date:** 2026-12-10
+- **Rule:**
+  - Host: the user's existing AWS EC2 server (Ubuntu 24.04, t3.small, 2 GB RAM), shared with another project of the user.
+  - A separate Docker Compose project with its own MySQL container and its own volume. No link to the other project's database, network or volumes.
+  - Served at `sync.up-time.dev`. The existing Caddy reverse-proxies it and provides HTTPS. The user adds the DNS record.
+  - Deploy: GitHub Actions over SSH, secrets in the GitHub environment `production`. No secret in the repo or in logs.
+  - The service account's JSON key (D-005) lives only on the server, outside the repo, mounted read-only into the container.
+  - Agents have no SSH access: the user runs every command on the server.
+  - Memory: each container has a memory limit, and the server has swap (sizes: in the plan, after the user measures current usage).
+- **Why:** The brief's sync must run at least 10 days continuously (D-006: every 5 minutes); the user already runs this setup for an earlier project (Q-008).
+- **Rejected:** Running on the user's own computer (the sync stops when it is off); a hosting platform.
 - **Evidence:** user answer, 2026-12-10 (no code yet)
 - **Source:** user · confidence high
 - **Confirmed:** 2026-12-10

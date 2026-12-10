@@ -71,6 +71,7 @@
 - **Status:** open
 - **Blocks:** AGENTS.md sections 1 and 5, deploy.
 - **Who answers:** the user
+- **Answered in part (2026-12-10, the user):** where it runs and how it is deployed: D-012. Still open: who uses it (depends on Q-011); what triggers a deploy (e.g. push to main, a tag, manual); the server's current memory use. Working assumption from the user, not a requirement: 2–5 sheet editors and 1–2 people resolving conflicts in the app.
 
 ## Q-009 · Which roles exist and what may each role do?
 - **Status:** open
