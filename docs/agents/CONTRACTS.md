@@ -23,7 +23,7 @@ None yet.
 ## External
 
 ### Google Sheets API · the organization's sheet (planned)
-- **Interface:** Google Sheets API; version and client library not chosen (Q-003).
+- **Interface:** Google Sheets API through the official `googleapis` package (D-015); version pinned when the project is scaffolded.
 - **We rely on:** reading and writing the sheet's rows (D-001). Columns: Q-011. Row identity: D-007. Auth: D-005 (sheet ID: Q-004).
 - **Known quirks:** people edit the sheet at any time (D-002); its columns can change (schema drift).
 - **Evidence:** none yet (no code); user answer at setup, 2026-12-10

@@ -11,7 +11,7 @@
 ## Index
 - Q-001 · Where is the project brief (docs/brief.md) with the full sheet? · _answered_
 - Q-002 · Which side wins when the sheet and the database change the same record, and what goes into the conflict queue? · _answered_
-- Q-003 · Which web framework, package manager, test runner and MySQL access layer (ORM, migrations)?
+- Q-003 · Which web framework, package manager, test runner and MySQL access layer (ORM, migrations)? · _answered_
 - Q-004 · How does the app authenticate to Google (service account or user OAuth), and where is the sheet ID configured?
 - Q-005 · What starts a sync run (schedule, manual button, sheet change trigger) and how often? · _answered_
 - Q-006 · How is a sheet row matched to a database record (stable ID column, row number, key columns)? · _answered_
@@ -40,9 +40,10 @@
 - **Answer (2026-12-10, the user):** D-004.
 
 ## Q-003 · Which web framework, package manager, test runner and MySQL access layer (ORM, migrations)?
-- **Status:** open
+- **Status:** answered
 - **Blocks:** All commands in AGENTS.md section 2, the layout and the first code.
 - **Who answers:** the user
+- **Answer (2026-12-10, the user):** D-015. The exact commands go into AGENTS.md section 2 when the project is scaffolded.
 
 ## Q-004 · How does the app authenticate to Google (service account or user OAuth), and where is the sheet ID configured?
 - **Status:** open

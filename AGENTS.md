@@ -86,8 +86,9 @@ a conflict queue, schema-drift detection and rollback of a sync run.
 Who uses it and where it runs: not decided yet (Q-008).
 
 ## 2. Stack and commands
-Node.js / TypeScript, MySQL, Google Sheets API, web UI. Framework, package manager
-and test runner are not chosen yet (Q-003). No code exists yet.
+Node.js LTS / TypeScript (strict), Fastify + Eta, npm, Vitest, MySQL 8.4 via mysql2,
+googleapis, Docker Compose for local MySQL (D-015). No code exists yet; the commands
+below are set when the project is scaffolded.
 
 ```bash
 # install:    not set yet (Q-003)

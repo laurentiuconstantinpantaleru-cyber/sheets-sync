@@ -21,6 +21,7 @@
 - D-012 · The app runs as its own Docker Compose project on the user's existing EC2 server, behind the existing Caddy
 - D-013 · The interface is in Romanian and English; Romanian is the default
 - D-014 · One organization, one Sheet, several synced tabs; the app writes only mapped columns
+- D-015 · Stack: Fastify + Eta, npm, Vitest with a FakeClock, MySQL 8.4 via mysql2 with numbered SQL migrations, googleapis
 
 ---
 
@@ -45,7 +46,7 @@
 ## D-003 · The app is written in Node.js / TypeScript
 - **Status:** approved
 - **Date:** 2026-12-10
-- **Rule:** Application code is TypeScript on Node.js. Framework, package manager and test runner: Q-003.
+- **Rule:** Application code is TypeScript on Node.js. Framework, package manager and test runner: D-015.
 - **Why:** Chosen by the user at setup.
 - **Rejected:** Python, PHP / Laravel (offered at setup, not chosen).
 - **Evidence:** user answer at setup, 2026-12-10 (no code yet)
@@ -142,8 +143,8 @@
   - Deploy: GitHub Actions over SSH, secrets in the GitHub environment `production`. No secret in the repo or in logs.
   - The service account's JSON key (D-005) lives only on the server, outside the repo, mounted read-only into the container.
   - Agents have no SSH access: the user runs every command on the server.
-  - Memory (measured 2026-12-10: 716 MiB available, no swap, the other project uses ~670 MiB):
-    - The server has a 2 GB swap file, kept after restart, `vm.swappiness=10` (the user sets it up).
+  - Memory (measured 2026-12-10: 716 MiB available, the other project uses ~670 MiB; no swap at that measurement):
+    - The server has a 2 GB swap file, kept after restart, `vm.swappiness=10`. Active since 2026-12-10 (the user set it up).
     - P53's MySQL is tuned for low memory: `innodb_buffer_pool_size=64M`, `performance_schema=OFF`, `max_connections=20` and small caches; expected ~150–220 MiB.
     - `mem_limit` per container: MySQL 384m, web 256m, sync worker 256m (P53 total at most 896 MiB; expected ~350–450 MiB). Node processes set `--max-old-space-size` below their limit (192 MB).
 - **Why:** The brief's sync must run at least 10 days continuously (D-006: every 5 minutes); the user already runs this setup for an earlier project (Q-008). A separate MySQL keeps the two projects independent; with tuning and swap it fits in the 716 MiB available.
@@ -168,6 +169,23 @@
 - **Rule:** One installation serves one organization and one Sheet, with several synced tabs. The app writes only mapped columns; it never changes unmapped columns, formulas, formatting or comments. The one exception is the validation notes.
 - **Why:** Answered in the scope interview (out of scope 2, 6, 9), 2026-12-10; the brief asks for picking tabs and ranges.
 - **Rejected:** Several organizations or Sheets per installation; syncing formulas, formatting or comments.
+- **Evidence:** user answer, 2026-12-10 (no code yet)
+- **Source:** user · confidence high
+- **Confirmed:** 2026-12-10
+
+## D-015 · Stack: Fastify + Eta, npm, Vitest with a FakeClock, MySQL 8.4 via mysql2 with numbered SQL migrations, googleapis
+- **Status:** approved
+- **Date:** 2026-12-10
+- **Rule:**
+  - Node.js LTS (exact version pinned when the project is scaffolded) and TypeScript in strict mode (D-003).
+  - Web: Fastify; pages rendered on the server with Eta, with `autoEscape` on.
+  - Package manager: npm; `package-lock.json` is committed.
+  - Tests: Vitest. Everything that depends on time (the 5-minute schedule, retries, backoff) takes an injectable clock, so tests use a FakeClock instead of real time.
+  - Database: MySQL 8.4 through `mysql2`, parameterized queries only (no SQL built by string concatenation). Schema changes are numbered SQL migration files (`0001_...`, `0002_...`).
+  - Google Sheets: the official `googleapis` package, with the service account (D-005).
+  - Local development: MySQL runs in Docker Compose.
+- **Why:** The user's answer to Q-003.
+- **Rejected:** none recorded.
 - **Evidence:** user answer, 2026-12-10 (no code yet)
 - **Source:** user · confidence high
 - **Confirmed:** 2026-12-10
