@@ -18,7 +18,7 @@ non-fast-forward or on uncommitted changes you did not make.
 | Structural work | `docs/agents/ARCHITECTURE.md` |
 | Old code or a past decision needs explaining | `docs/agents/DECISIONS-SUPERSEDED.md`, `PATTERNS-SUPERSEDED.md` (never obeyed) |
 | UI work | `docs/design/DESIGN.md`, `docs/design/registry.yaml` |
-| Sheet columns, requirements, scope (catalog project P53) | `docs/brief.md` (not in the repo yet: Q-001) |
+| Sheet columns, requirements, scope (catalog project P53) | `docs/brief.md` |
 
 **Flow:** a change to more than a few lines, or one with a design choice, starts with
 `/plan`. The approved plan runs with `/build`. Small fixes go straight to build, with
@@ -79,7 +79,7 @@ without new evidence. A rejected proposal is added there with the reason.
 
 ## 1. What this repo is
 Bidirectional sync between a real organization's Google Sheet and the app's own MySQL
-database (catalog project P53; the brief goes in `docs/brief.md`, see Q-001).
+database (catalog project P53; the brief is in `docs/brief.md`).
 People keep editing the sheet. The app adds forms with validation, roles, reports,
 a conflict queue, schema-drift detection and rollback of a sync run.
 Who uses it and where it runs: not decided yet (Q-008).

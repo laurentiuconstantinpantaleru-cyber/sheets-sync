@@ -9,7 +9,7 @@
 <!-- graffino-agentic:end -->
 
 ## Index
-- Q-001 · Where is the project brief (docs/brief.md) with the full sheet?
+- Q-001 · Where is the project brief (docs/brief.md) with the full sheet? · _answered_
 - Q-002 · Which side wins when the sheet and the database change the same record, and what goes into the conflict queue?
 - Q-003 · Which web framework, package manager, test runner and MySQL access layer (ORM, migrations)?
 - Q-004 · How does the app authenticate to Google (service account or user OAuth), and where is the sheet ID configured?
@@ -23,10 +23,10 @@
 ---
 
 ## Q-001 · Where is the project brief (docs/brief.md) with the full sheet?
-- **Status:** open
+- **Status:** answered
 - **Blocks:** Sheet columns, scope and acceptance criteria for every feature.
 - **Who answers:** the user
-- **Note:** `docs/brief.md` is named as the brief but is not in the repo.
+- **Answer (2026-12-10, the user):** The brief is in the repo at `docs/brief.md`.
 
 ## Q-002 · Which side wins when the sheet and the database change the same record, and what goes into the conflict queue?
 - **Status:** open
