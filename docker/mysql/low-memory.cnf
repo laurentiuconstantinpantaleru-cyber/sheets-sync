@@ -1,0 +1,14 @@
+# MySQL tuned for low memory (D-012): expected ~150-220 MiB.
+[mysqld]
+innodb_buffer_pool_size = 64M
+innodb_log_buffer_size = 8M
+performance_schema = OFF
+max_connections = 20
+table_open_cache = 200
+table_definition_cache = 400
+thread_cache_size = 4
+tmp_table_size = 16M
+max_heap_table_size = 16M
+key_buffer_size = 8M
+character-set-server = utf8mb4
+collation-server = utf8mb4_0900_ai_ci

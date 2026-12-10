@@ -1,0 +1,24 @@
+# Local development only: MySQL for the app and the tests. Values come from .env.
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?set it in .env}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:?set it in .env}
+      MYSQL_USER: ${MYSQL_USER:?set it in .env}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?set it in .env}
+    ports:
+      - "127.0.0.1:${MYSQL_PORT:-3306}:3306"
+    mem_limit: 384m   # D-012
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./docker/mysql/low-memory.cnf:/etc/mysql/conf.d/low-memory.cnf:ro
+      - ./docker/mysql/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  mysql-data:
