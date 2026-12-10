@@ -60,3 +60,23 @@ describe("loadConfig", () => {
     expect(() => loadConfig(complete)).not.toThrow();
   });
 });
+
+describe("loadGoogleConfig (D-016)", () => {
+  it("returns both Google variables", async () => {
+    const { loadGoogleConfig } = await import("../../src/config.ts");
+    expect(loadGoogleConfig({ GOOGLE_APPLICATION_CREDENTIALS: "/secrets/key.json", GOOGLE_SHEET_ID: "abc123" })).toEqual({
+      credentialsPath: "/secrets/key.json",
+      sheetId: "abc123",
+    });
+  });
+
+  it("names a missing variable without printing any value", async () => {
+    const { loadGoogleConfig } = await import("../../src/config.ts");
+    expect(() => loadGoogleConfig({ GOOGLE_APPLICATION_CREDENTIALS: "/secrets/key.json" })).toThrow(/GOOGLE_SHEET_ID/);
+    try {
+      loadGoogleConfig({ GOOGLE_APPLICATION_CREDENTIALS: "/secrets/key.json" });
+    } catch (e) {
+      expect((e as Error).message).not.toContain("/secrets/key.json");
+    }
+  });
+});
