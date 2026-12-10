@@ -37,3 +37,59 @@ _Avoid_: group, profile
 
 **Report** (noun) — a read-only view of the data, produced by the app.
 _Avoid_: dashboard, export
+
+**Tab** (noun) — one sheet tab that the app syncs. One Sheet has several Tabs.
+_Avoid_: worksheet, page
+
+**Column mapping** (noun) — the saved link between a Tab's header and the app's fields.
+_Avoid_: schema, binding
+
+**Row id** (noun) — the app-generated id in the Sheet's id column that identifies a row (D-007).
+_Avoid_: row number, key
+
+**Snapshot** (noun) — the state of a Tab recorded at a Sync run, with a hash per row and per cell.
+_Avoid_: backup, copy
+
+**Pending deletion** (noun) — a record whose Row id disappeared from the Sheet, waiting for a person to confirm (D-009).
+_Avoid_: soft delete, missing row
+
+**Remap** (verb / noun) — change the Column mapping after Schema drift (D-011).
+_Avoid_: re-link, fix columns
+
+**Import report** (noun) — the quality report of the first import: invalid values, duplicates, empty rows.
+_Avoid_: audit, data check
+
+**Normalization** (noun) — turning the variants of one value into a single value, after a person confirms it.
+_Avoid_: cleanup, fix
+
+**Validation note** (noun) — a note the app writes on a Sheet cell to show the app's validation rule.
+_Avoid_: comment, hint
+
+**Sheet editor** (noun) — a person who edits the Sheet and has no app account (D-008).
+_Avoid_: contributor, guest
+
+## Interface terms (Romanian)
+The interface uses these words for the terms above; never a synonym.
+
+| Term | Romanian (UI) |
+|---|---|
+| Sheet | Sheet |
+| Tab | Tab |
+| Sync | Sincronizare / a sincroniza |
+| Sync run | Rulare de sincronizare |
+| Conflict | Conflict |
+| Conflict queue | Coada de conflicte |
+| Schema drift | Schimbare de structură |
+| Rollback | Anulare a rulării |
+| Form | Formular |
+| Role | Rol |
+| Report | Raport |
+| Column mapping | Maparea coloanelor |
+| Row id | Id rând |
+| Snapshot | Instantaneu |
+| Pending deletion | Ștergere în așteptare |
+| Remap | Remapare |
+| Import report | Raport de import |
+| Normalization | Normalizare |
+| Validation note | Notă de validare |
+| Sheet editor | Editor de sheet |

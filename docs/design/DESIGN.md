@@ -136,7 +136,7 @@ icon and the label; `bg` is the badge fill.
 | `status.pending` | clock | În așteptare | `#4F5868` / `#EDEFF3` | `#A0A8B6` / `#222834` |
 | `status.conflict` | two diverging arrows | Conflict | `#8A5000` / `#FFF3DC` | `#F2B552` / `#30240D` |
 | `status.error` | x in circle | Eroare | `#B42318` / `#FDECEA` | `#FF8A80` / `#3A1714` |
-| `status.drift` | columns with warning mark | Schema drift | `#6E36B8` / `#F3EDFC` | `#BFA2FF` / `#281D42` |
+| `status.drift` | columns with warning mark | Schimbare de structură | `#6E36B8` / `#F3EDFC` | `#BFA2FF` / `#281D42` |
 
 Measured contrast, fg on its bg: light 5.26 · 6.23 · 5.92 · 5.75 · 6.36; dark 7.63 ·
 6.17 · 8.32 · 7.01 · 7.31. Each fg also passes ≥ 4.5:1 directly on `color.bg`.

@@ -19,6 +19,8 @@
 - D-010 · Rollback restores only unchanged cells, runs as a new sync run, and is done by a sync administrator or an admin
 - D-011 · Columns are mapped by header; schema drift pauses only the affected tab until a remap is confirmed
 - D-012 · The app runs as its own Docker Compose project on the user's existing EC2 server, behind the existing Caddy
+- D-013 · The interface is in Romanian and English; Romanian is the default
+- D-014 · One organization, one Sheet, several synced tabs; the app writes only mapped columns
 
 ---
 
@@ -140,9 +142,32 @@
   - Deploy: GitHub Actions over SSH, secrets in the GitHub environment `production`. No secret in the repo or in logs.
   - The service account's JSON key (D-005) lives only on the server, outside the repo, mounted read-only into the container.
   - Agents have no SSH access: the user runs every command on the server.
-  - Memory: each container has a memory limit, and the server has swap (sizes: in the plan, after the user measures current usage).
-- **Why:** The brief's sync must run at least 10 days continuously (D-006: every 5 minutes); the user already runs this setup for an earlier project (Q-008).
-- **Rejected:** Running on the user's own computer (the sync stops when it is off); a hosting platform.
+  - Memory (measured 2026-12-10: 716 MiB available, no swap, the other project uses ~670 MiB):
+    - The server has a 2 GB swap file, kept after restart, `vm.swappiness=10` (the user sets it up).
+    - P53's MySQL is tuned for low memory: `innodb_buffer_pool_size=64M`, `performance_schema=OFF`, `max_connections=20` and small caches; expected ~150–220 MiB.
+    - `mem_limit` per container: MySQL 384m, web 256m, sync worker 256m (P53 total at most 896 MiB; expected ~350–450 MiB). Node processes set `--max-old-space-size` below their limit (192 MB).
+- **Why:** The brief's sync must run at least 10 days continuously (D-006: every 5 minutes); the user already runs this setup for an earlier project (Q-008). A separate MySQL keeps the two projects independent; with tuning and swap it fits in the 716 MiB available.
+- **Rejected:** Running on the user's own computer (the sync stops when it is off); a hosting platform; a separate database and user inside the other project's MySQL (saves ~150–200 MiB, but couples restarts, upgrades, backups, the MySQL version and load between the projects, and needs a shared Docker network).
+- **Evidence:** user answer and server measurements, 2026-12-10 (no code yet)
+- **Source:** user · confidence high
+- **Confirmed:** 2026-12-10
+
+## D-013 · The interface is in Romanian and English; Romanian is the default
+- **Status:** approved
+- **Date:** 2026-12-10
+- **Rule:** The interface is available in Romanian and English. Romanian is the default. Each user picks a language from a menu; the choice is saved in their account. Validation notes in the Sheet use the default language. Server logs stay in English. Interface words follow CONTEXT.md → Interface terms.
+- **Why:** Answered in the scope interview, 2026-12-10.
+- **Rejected:** Romanian only; English only.
+- **Evidence:** user answer, 2026-12-10 (no code yet)
+- **Source:** user · confidence high
+- **Confirmed:** 2026-12-10
+
+## D-014 · One organization, one Sheet, several synced tabs; the app writes only mapped columns
+- **Status:** approved
+- **Date:** 2026-12-10
+- **Rule:** One installation serves one organization and one Sheet, with several synced tabs. The app writes only mapped columns; it never changes unmapped columns, formulas, formatting or comments. The one exception is the validation notes.
+- **Why:** Answered in the scope interview (out of scope 2, 6, 9), 2026-12-10; the brief asks for picking tabs and ranges.
+- **Rejected:** Several organizations or Sheets per installation; syncing formulas, formatting or comments.
 - **Evidence:** user answer, 2026-12-10 (no code yet)
 - **Source:** user · confidence high
 - **Confirmed:** 2026-12-10
