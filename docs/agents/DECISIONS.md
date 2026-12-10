@@ -33,6 +33,7 @@
 - D-024 · MySQL connections use caching_sha2_password with allowPublicKeyRetrieval; MySQL is never reachable from outside
 - D-025 · The Row id column is the last column of each synced Tab, headed "ID sync (nu modificați)", protected with a warning
 - D-026 · A Pending deletion whose Row id reappears in the Sheet is cancelled automatically and logged
+- D-027 · The Google adapter reads FORMATTED_VALUE, writes RAW in batches of 200 cells, and retries 429/5xx with backoff
 
 ---
 
@@ -201,7 +202,7 @@
   - Package manager: npm; `package-lock.json` is committed.
   - Tests: Vitest. Everything that depends on time (the 5-minute schedule, retries, backoff) takes an injectable clock, so tests use a FakeClock instead of real time.
   - Database: MySQL 8.4 through `mysql2`, parameterized queries only (no SQL built by string concatenation). Schema changes are numbered SQL migration files (`0001_...`, `0002_...`).
-  - Google Sheets: the official `googleapis` package, with the service account (D-005).
+  - Google Sheets: the official `@googleapis/sheets` package (the Sheets-only part of the `googleapis` family, 0.8 MB instead of 246 MB; changed with the Google adapter plan, 2026-12-10), with the service account (D-005).
   - Local development: MySQL runs in Docker Compose.
 - **Why:** The user's answer to Q-003.
 - **Rejected:** none recorded.
@@ -362,5 +363,21 @@
 - **Why:** The user's answer to Q-017.
 - **Rejected:** Keeping the Pending deletion until a person decides.
 - **Evidence:** user answer, 2026-12-10
+- **Source:** user · confidence high
+- **Confirmed:** 2026-12-10
+
+## D-027 · The Google adapter reads FORMATTED_VALUE, writes RAW in batches of 200 cells, and retries 429/5xx with backoff
+- **Status:** approved
+- **Date:** 2026-12-10
+- **Rule:**
+  - Reads use `values.get` with `FORMATTED_VALUE` (the text a person sees). Writes use `valueInputOption: RAW`, so a Row id is never parsed (e.g. into a number).
+  - Row id cells are written with `values.batchUpdate`, at most 200 cells per request.
+  - A new Row id column outside the Tab's grid is added first (`appendDimension`); its protection is an `addProtectedRange` with `warningOnly: true` (D-025).
+  - Requests are retried on 429, 500, 502, 503, 504 and network errors: exponential backoff with jitter from 1 s, capped at 32 s, at most 6 attempts; `Retry-After` is honoured. 400, 403 and 404 are not retried.
+  - Until the app chooses Tabs itself, `npm run sync:sheet -- <Tab> ...` names them.
+  - The test against the real test Sheet is manual and not part of `npm test`.
+- **Why:** Approved with the Google adapter plan, 2026-12-10.
+- **Rejected:** `USER_ENTERED` writes (would parse ids).
+- **Evidence:** user answer (plan), 2026-12-10
 - **Source:** user · confidence high
 - **Confirmed:** 2026-12-10
