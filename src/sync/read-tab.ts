@@ -1,9 +1,12 @@
 import { createHash } from "node:crypto";
 
+/** The header of the Row id column, matched exactly (D-025). */
+export const ROW_ID_HEADER = "ID sync (nu modificați)";
+
 export interface SnapshotRow {
   /** The Sheet row number (header is row 1): information, never identity (D-019). */
   position: number;
-  /** The Row id (D-007). Always null until the id column's header is decided. */
+  /** The Row id as written in the Sheet (D-007), or null when the cell is empty. */
   rowId: string | null;
   cells: Record<string, string>;
   cellHashes: Record<string, string>;
@@ -11,7 +14,12 @@ export interface SnapshotRow {
 }
 
 export interface TabContent {
+  /** The headers of the data columns, without the Row id column. */
   headers: string[];
+  /** The Row id column's index (0-based), or null when the Tab has none. */
+  idColumn: number | null;
+  /** The first column after the last header (0-based): where a Row id column is added. */
+  nextColumn: number;
   rows: SnapshotRow[];
   emptyRowsSkipped: number;
 }
@@ -25,7 +33,9 @@ const isBlank = (value: string | undefined) => value === undefined || value.trim
 
 /** Turns a Tab's values into Snapshot rows. Values are kept exactly as read (D-019, D-023). */
 export function readTab(values: string[][]): TabContent {
-  const headers = headerOf(values[0] ?? []);
+  const allHeaders = headerOf(values[0] ?? []);
+  const found = allHeaders.indexOf(ROW_ID_HEADER);
+  const idColumn = found === -1 ? null : found;
   const rows: SnapshotRow[] = [];
   let emptyRowsSkipped = 0;
 
@@ -35,24 +45,27 @@ export function readTab(values: string[][]): TabContent {
       emptyRowsSkipped++;
       return;
     }
-    const strayColumn = row.findIndex((value, column) => column >= headers.length && !isBlank(value));
+    const strayColumn = row.findIndex((value, column) => column >= allHeaders.length && !isBlank(value));
     if (strayColumn !== -1) {
       throw new TabReadError(`Content to the right of the last header: row ${position}, column ${strayColumn + 1}.`);
     }
 
     const cells: Record<string, string> = {};
     const cellHashes: Record<string, string> = {};
-    headers.forEach((header, column) => {
+    allHeaders.forEach((header, column) => {
+      if (column === idColumn) return;
       const value = row[column] ?? "";
       cells[header] = value;
       cellHashes[header] = sha256(value);
     });
     // Sorted by header, so a moved column (D-011) keeps the same row hash.
     const pairs = Object.entries(cells).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
-    rows.push({ position, rowId: null, cells, cellHashes, rowHash: sha256(JSON.stringify(pairs)) });
+    const rowId = idColumn === null || isBlank(row[idColumn]) ? null : (row[idColumn] ?? "").trim();
+    rows.push({ position, rowId, cells, cellHashes, rowHash: sha256(JSON.stringify(pairs)) });
   });
 
-  return { headers, rows, emptyRowsSkipped };
+  const headers = allHeaders.filter((_, column) => column !== idColumn);
+  return { headers, idColumn, nextColumn: allHeaders.length, rows, emptyRowsSkipped };
 }
 
 function headerOf(row: string[]): string[] {

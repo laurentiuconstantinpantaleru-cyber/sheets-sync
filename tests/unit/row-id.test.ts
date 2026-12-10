@@ -3,7 +3,7 @@ import { generateRowId, newRowIds, ROW_ID_PATTERN } from "../../src/sync/row-id.
 
 /** A byte source that returns the given bytes, then zeros. */
 const bytes = (...values: number[]) => {
-  let queue = [...values];
+  const queue = [...values];
   return (n: number) => {
     const out = new Uint8Array(n);
     for (let i = 0; i < n; i++) out[i] = queue.shift() ?? 0;
