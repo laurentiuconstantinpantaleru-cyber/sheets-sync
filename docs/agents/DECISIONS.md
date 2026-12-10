@@ -32,6 +32,7 @@
 - D-023 · A duplicated or empty header, or content beyond the header, stops the Tab with an error
 - D-024 · MySQL connections use caching_sha2_password with allowPublicKeyRetrieval; MySQL is never reachable from outside
 - D-025 · The Row id column is the last column of each synced Tab, headed "ID sync (nu modificați)", protected with a warning
+- D-026 · A Pending deletion whose Row id reappears in the Sheet is cancelled automatically and logged
 
 ---
 
@@ -351,5 +352,15 @@
 - **Why:** The user's answer to Q-016.
 - **Rejected:** none recorded.
 - **Evidence:** user answer, 2026-12-10 (no code yet)
+- **Source:** user · confidence high
+- **Confirmed:** 2026-12-10
+
+## D-026 · A Pending deletion whose Row id reappears in the Sheet is cancelled automatically and logged
+- **Status:** approved
+- **Date:** 2026-12-10
+- **Rule:** When the Row id of a Pending deletion (D-009) is in the Sheet again (for example someone used Undo), the Pending deletion is cancelled: the record goes back to `active` and the Sync run's log records it. No person needs to confirm.
+- **Why:** The user's answer to Q-017.
+- **Rejected:** Keeping the Pending deletion until a person decides.
+- **Evidence:** user answer, 2026-12-10
 - **Source:** user · confidence high
 - **Confirmed:** 2026-12-10
