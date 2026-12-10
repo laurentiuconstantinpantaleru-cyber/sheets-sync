@@ -12,7 +12,7 @@
 - Q-001 · Where is the project brief (docs/brief.md) with the full sheet? · _answered_
 - Q-002 · Which side wins when the sheet and the database change the same record, and what goes into the conflict queue? · _answered_
 - Q-003 · Which web framework, package manager, test runner and MySQL access layer (ORM, migrations)? · _answered_
-- Q-004 · How does the app authenticate to Google (service account or user OAuth), and where is the sheet ID configured?
+- Q-004 · How does the app authenticate to Google (service account or user OAuth), and where is the sheet ID configured? · _answered_
 - Q-005 · What starts a sync run (schedule, manual button, sheet change trigger) and how often? · _answered_
 - Q-006 · How is a sheet row matched to a database record (stable ID column, row number, key columns)? · _answered_
 - Q-007 · How do we screenshot this app?
@@ -20,7 +20,7 @@
 - Q-009 · Which roles exist and what may each role do?
 - Q-010 · What is the visual style (colors, type, spacing), and is there a design board?
 - Q-011 · Which organization, which sheet and which tabs? · _investigating_
-- Q-012 · How do app users sign in (method, who creates accounts)?
+- Q-012 · How do app users sign in (method, who creates accounts)? · _answered_
 - Q-013 · Which forms does the app offer, and which validations does each field have?
 - Q-014 · Which reports and charts does the app offer?
 - Q-015 · Which normalizations does the organization accept (e.g. the variants of "paid", date formats, yes/TRUE)?
@@ -46,10 +46,11 @@
 - **Answer (2026-12-10, the user):** D-015. The exact commands go into AGENTS.md section 2 when the project is scaffolded.
 
 ## Q-004 · How does the app authenticate to Google (service account or user OAuth), and where is the sheet ID configured?
-- **Status:** open
+- **Status:** answered
 - **Blocks:** Any call to the Google Sheets API.
 - **Who answers:** the user
 - **Answered in part (2026-12-10, the user):** service account, no OAuth (D-005). Still open: where the sheet ID is configured and the environment variable's name.
+- **Answer (2026-12-10, the user):** D-016.
 
 ## Q-005 · What starts a sync run (schedule, manual button, sheet change trigger) and how often?
 - **Status:** answered
@@ -95,10 +96,11 @@
 - **Answered in part (2026-12-10, the user):** candidate: the faculty's student association; access requested, no reply yet. Until then development uses the user's own test sheet with clearly fictitious data. Nothing about the association's data or editors is assumed.
 
 ## Q-012 · How do app users sign in (method, who creates accounts)?
-- **Status:** open
+- **Status:** answered
 - **Blocks:** DS-ss-login and access to every app screen.
 - **Who answers:** the user
 - **Note:** Sheet editors have no app account (D-008). Raised by the approved screen list (2026-12-10).
+- **Answer (2026-12-10, the user):** D-017.
 
 ## Q-013 · Which forms does the app offer, and which validations does each field have?
 - **Status:** open

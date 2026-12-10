@@ -83,7 +83,7 @@ Bidirectional sync between a real organization's Google Sheet and the app's own 
 database (catalog project P53; the brief is in `docs/brief.md`).
 People keep editing the sheet. The app adds forms with validation, roles, reports,
 a conflict queue, schema-drift detection and rollback of a sync run.
-Who uses it and where it runs: not decided yet (Q-008).
+Where it runs and how it is deployed: D-012. Who uses it: not decided yet (Q-008, depends on Q-011).
 
 ## 2. Stack and commands
 Node.js LTS / TypeScript (strict), Fastify + Eta, npm, Vitest, MySQL 8.4 via mysql2,

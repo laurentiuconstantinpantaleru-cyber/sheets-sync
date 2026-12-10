@@ -22,6 +22,8 @@
 - D-013 · The interface is in Romanian and English; Romanian is the default
 - D-014 · One organization, one Sheet, several synced tabs; the app writes only mapped columns
 - D-015 · Stack: Fastify + Eta, npm, Vitest with a FakeClock, MySQL 8.4 via mysql2 with numbered SQL migrations, googleapis
+- D-016 · Google configuration comes from environment variables checked at startup: GOOGLE_APPLICATION_CREDENTIALS and GOOGLE_SHEET_ID
+- D-017 · App users sign in with email and password; only an admin creates accounts
 
 ---
 
@@ -64,7 +66,7 @@
 ## D-005 · The app authenticates to Google with a service account, no OAuth
 - **Status:** approved
 - **Date:** 2026-12-10
-- **Rule:** The app uses a service account. Its JSON key stays outside the repo and reaches the app through an environment variable (name: Q-004). The sheet is shared with the service account's address.
+- **Rule:** The app uses a service account. Its JSON key stays outside the repo and reaches the app through an environment variable (name: D-016). The sheet is shared with the service account's address.
 - **Why:** Chosen by the user (Q-004); sheet editors need no app account.
 - **Rejected:** User OAuth.
 - **Evidence:** user answer, 2026-12-10 (no code yet)
@@ -186,6 +188,37 @@
   - Local development: MySQL runs in Docker Compose.
 - **Why:** The user's answer to Q-003.
 - **Rejected:** none recorded.
+- **Evidence:** user answer, 2026-12-10 (no code yet)
+- **Source:** user · confidence high
+- **Confirmed:** 2026-12-10
+
+## D-016 · Google configuration comes from environment variables checked at startup: GOOGLE_APPLICATION_CREDENTIALS and GOOGLE_SHEET_ID
+- **Status:** approved
+- **Date:** 2026-12-10
+- **Rule:**
+  - `GOOGLE_APPLICATION_CREDENTIALS`: path to the service account's JSON key file (D-005), the file mounted read-only on the server (D-012). `googleapis` reads it natively.
+  - `GOOGLE_SHEET_ID`: the ID of the one Sheet (D-014). Changed through configuration and a restart, never from the interface. Tabs and the column mapping stay in the app.
+  - Configuration is read and checked once at startup. A missing variable stops the app with a message that names the variable and never prints its value.
+  - Local: values in a `.env` file that git ignores; `.env.example` is committed with the names only. The test sheet's ID lives only in the local `.env`.
+  - Production: values come from the GitHub environment `production` secrets into the Compose environment file on the server (D-012).
+- **Why:** The user's answer to Q-004.
+- **Rejected:** none recorded.
+- **Evidence:** user answer, 2026-12-10 (no code yet)
+- **Source:** user · confidence high
+- **Confirmed:** 2026-12-10
+
+## D-017 · App users sign in with email and password; only an admin creates accounts
+- **Status:** approved
+- **Date:** 2026-12-10
+- **Rule:**
+  - Email and password. Passwords are stored only as argon2id hashes (`argon2` package).
+  - Only an admin creates accounts, in the app; no self-registration. Sheet editors have no account (D-008).
+  - The first admin is created by a command the user runs on the server.
+  - Forgotten password: an admin sets a temporary password; the user must change it at the next sign-in. The app sends no email.
+  - Sessions are stored server-side in MySQL; the browser gets an `HttpOnly`, `Secure`, `SameSite=Lax` cookie. A session expires after 7 days of inactivity; signing out deletes it on the server.
+  - After 5 wrong passwords in a row, the account is locked for 15 minutes.
+- **Why:** The user's answer to Q-012.
+- **Rejected:** Sign-in with Google (needs OAuth and a Google account per user).
 - **Evidence:** user answer, 2026-12-10 (no code yet)
 - **Source:** user · confidence high
 - **Confirmed:** 2026-12-10
