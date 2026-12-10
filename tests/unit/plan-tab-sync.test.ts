@@ -103,6 +103,19 @@ describe("planTabSync (D-007, D-009, D-025)", () => {
     expect(result.keep.map((k) => k.rowId)).toContain("CCCCCCCCCC");
   });
 
+  it("a Pending deletion whose Row id reappears is cancelled (D-026)", () => {
+    const records = recordsOf(before).map((r) =>
+      r.rowId === "CCCCCCCCCC" ? { ...r, status: "pending_deletion" as const } : r,
+    );
+    const result = plan(before, records);
+    expect(result.reactivations).toEqual(["CCCCCCCCCC"]);
+    expect(result.pendingDeletions).toEqual([]);
+  });
+
+  it("an active record has no reactivation", () => {
+    expect(plan(before).reactivations).toEqual([]);
+  });
+
   it("a Row id column that existed and disappeared pauses the Tab (D-011)", () => {
     const result = planTabSync({
       content: readTab([["Nume", "Status"], ["Ana", "plătit"]]),

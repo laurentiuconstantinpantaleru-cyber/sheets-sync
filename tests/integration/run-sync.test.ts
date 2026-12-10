@@ -106,6 +106,21 @@ describe("runSync (D-007, D-009, D-025)", () => {
     expect(await count("records")).toBe(4);
   });
 
+  it("a deleted row put back (Undo) cancels its Pending deletion and is logged (D-026)", async () => {
+    const sheet = new MemorySheet(membri());
+    await sync(sheet);
+    const removed = sheet.tabs.Membri!.splice(2, 1)[0]!;
+    await sync(sheet);
+    expect((await rows("SELECT status FROM records WHERE row_id = ?", [removed[2]]))[0]?.status).toBe("pending_deletion");
+
+    sheet.tabs.Membri!.splice(2, 0, removed);
+    const result = await sync(sheet);
+    expect(result.status).toBe("succeeded");
+    expect((await rows("SELECT status FROM records WHERE row_id = ?", [removed[2]]))[0]?.status).toBe("active");
+    const events = await rows("SELECT row_id FROM sync_run_events WHERE kind = 'pending_deletion_cancelled'");
+    expect(events.map((e) => e.row_id)).toEqual([removed[2]]);
+  });
+
   it("a copied row keeps the id on the original and gives the copy a new id, in the log", async () => {
     const sheet = new MemorySheet(membri());
     await sync(sheet);
