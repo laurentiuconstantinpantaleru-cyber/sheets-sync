@@ -27,6 +27,9 @@
 - Q-016 · What is the header of the Row id column in the Sheet, and where is it placed? · _answered_
 - Q-017 · What happens when the Row id of a Pending deletion reappears in the Sheet? · _answered_
 - Q-018 · What do we do with values the Sheet stores with a type (phones as numbers without the leading 0, dates shown in different formats, TRUE/FALSE)?
+- Q-019 · Should a Sync run stop when many records disappear at once (e.g. an empty row left in the middle of the table, D-028)?
+- Q-020 · Which of the association's columns may the app copy into MySQL (CNP, ID card, address, birth date)?
+- Q-021 · Do the cell colors in the association's Sheet (green, yellow) mean something to the people who edit it?
 
 ---
 
@@ -98,6 +101,7 @@
 - **Who answers:** the user
 - **Note:** The brief leaves the organization to the student. The organization is not confirmed yet.
 - **Answered in part (2026-12-10, the user):** candidate: the faculty's student association; access requested, no reply yet. Until then development uses the user's own test sheet with clearly fictitious data. Nothing about the association's data or editors is assumed.
+- **Answered in part (2026-12-31, the user):** the organization is the students' association; its Sheet is a "membri activi" (active members) Sheet, one Tab "Răspunsuri la formular 1" (structure: `docs/SHEET.md`). Work uses an anonymized copy (invented data, same structure and volume): `tests/fixtures/asociatie/membri-activi.anon.xlsx` and a Google Sheets copy not linked to the Form. The association's written agreement and the editor interviews are in progress. Nothing about the association or its editors is assumed beyond this.
 
 ## Q-012 · How do app users sign in (method, who creates accounts)?
 - **Status:** answered
@@ -140,3 +144,23 @@
 - **Blocks:** validating or normalizing phones, dates and yes/no values read from the Sheet (forms Q-013, normalizations Q-015).
 - **Who answers:** the user, after Q-011
 - **Note:** Raised in the manual run against the test Sheet, 2026-12-10. On import, Google turned `0700000001` into the number 700000001 (the 0 is lost in the Sheet itself, the app cannot know it was there), turned dates into dates while keeping each cell's display format (`10.12.2026`, `10/12/26`, `10 dec.` are the same day), and turned only `TRUE`/`FALSE` into booleans (`da`/`nu` stay text). The app stores what people see (D-027), so the same day can be three different texts. Until answered, nothing is converted.
+
+## Q-019 · Should a Sync run stop when many records disappear at once (e.g. an empty row left in the middle of the table, D-028)?
+- **Status:** open
+- **Blocks:** a safeguard against mass Pending deletions.
+- **Who answers:** the user
+- **Note:** Raised with D-028, 2026-12-31. One empty row left by mistake ends the table there, and every record below becomes a Pending deletion (D-009). Nothing is lost (D-026 cancels them when the row is removed), but one run can raise dozens. Until answered, there is no safeguard.
+- **Answered in part (2026-12-31, the user):** D-028: a change in a Tab's gaps of empty rows stops that Tab until a person confirms again. A safeguard for other mass disappearances is still open.
+
+## Q-020 · Which of the association's columns may the app copy into MySQL (CNP, ID card, address, birth date)?
+- **Status:** open
+- **Blocks:** any Sync run against the association's real Sheet; the anonymized copy (invented data) may be synced.
+- **Who answers:** the user, with the association (GDPR)
+- **Note:** Raised reading the anonymized copy, 2026-12-31. The Tab has CNP, ID card series and number, address, birth date, ID card issue date and issuer. A Sync run saves every cell of the table in `records.cells`; the log and the Conflict queue hold only Row ids.
+- **Answered in part (2026-12-31, the user):** D-029: the six identity-document columns are never mapped or synced. Which of the other columns are mapped is the column mapping, still to approve.
+
+## Q-021 · Do the cell colors in the association's Sheet (green, yellow) mean something to the people who edit it?
+- **Status:** open
+- **Blocks:** reading cell formatting; until answered, the app ignores colors.
+- **Who answers:** the user, after asking the sheet editors
+- **Note:** Raised reading the anonymized copy, 2026-12-31: headers D–I are green, most cells in the Nume column are yellow.

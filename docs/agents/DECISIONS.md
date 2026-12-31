@@ -29,11 +29,13 @@
 - D-020 · Configuration variable names for MySQL and the server
 - D-021 · Lint is ESLint with typescript-eslint plus `tsc --noEmit`; no Prettier
 - D-022 · `GET /health` checks the Database and answers 503 without details when it is unreachable
-- D-023 · A duplicated or empty header, or content beyond the header, stops the Tab with an error
 - D-024 · MySQL connections use caching_sha2_password with allowPublicKeyRetrieval; MySQL is never reachable from outside
 - D-025 · The Row id column is the last column of each synced Tab, headed "ID sync (nu modificați)", protected with a warning
 - D-026 · A Pending deletion whose Row id reappears in the Sheet is cancelled automatically and logged
 - D-027 · The Google adapter reads FORMATTED_VALUE, writes RAW in batches of 200 cells, and retries 429/5xx with backoff
+- D-028 · A Tab's table ends where a person confirmed it, counted in gaps of empty rows
+- D-029 · The association's identity-document columns are never mapped and never synced
+- D-030 · A cell that holds a formula is never read
 
 ---
 
@@ -310,16 +312,6 @@
 - **Source:** user · confidence high
 - **Confirmed:** 2026-12-10
 
-## D-023 · A duplicated or empty header, or content beyond the header, stops the Tab with an error
-- **Status:** approved
-- **Date:** 2026-12-10
-- **Rule:** When a Tab is read, a duplicated header, an empty header cell between two headers, or a non-empty cell to the right of the last header stops that Tab with an error naming the problem. Empty cells after the last header (a CSV export's trailing commas) are not part of the header and do not stop the Tab. Rows shorter than the header are padded with empty values; fully empty rows are skipped and counted.
-- **Why:** Silently dropping or merging cells could lose data. The trailing empty cells were clarified by the user, 2026-12-10 (the Google API trims them anyway).
-- **Rejected:** none recorded.
-- **Evidence:** user answer (foundation plan), 2026-12-10 (no code yet)
-- **Source:** user · confidence high
-- **Confirmed:** 2026-12-10
-
 ## D-024 · MySQL connections use caching_sha2_password with allowPublicKeyRetrieval; MySQL is never reachable from outside
 - **Status:** approved
 - **Date:** 2026-12-10
@@ -381,3 +373,38 @@
 - **Evidence:** user answer (plan), 2026-12-10
 - **Source:** user · confidence high
 - **Confirmed:** 2026-12-10
+
+## D-028 · A Tab's table ends where a person confirmed it, counted in gaps of empty rows
+- **Status:** approved
+- **Date:** 2026-12-31
+- **Rule:**
+  - A gap is one or more consecutive fully empty rows followed by a row with content. Empty rows at the end of a Tab are not a gap.
+  - A Tab without gaps: the table is the whole Tab, nothing to confirm.
+  - A Tab with gaps and no confirmation: the Tab stops (like D-011). Nothing is written; the log lists each gap (its rows) and how many rows with content follow it, without their values. The other Tabs keep syncing.
+  - A sync administrator or an admin confirms how many gaps lie inside the table (0, 1, 2, …). The table runs from the header to the next gap; nothing below it is read, gets a Row id or is saved. Until the screen exists, the confirmation is a command, recorded in the log.
+  - Empty rows inside the table are skipped and counted (the Import report, brief line 15).
+  - Every run counts the gaps of the whole Tab again. When the number differs from the one at confirmation (an empty row left by mistake, or new Form answers that filled the gap above the formulas), the Tab stops again until a new confirmation.
+  - Within the table: a duplicated header, an empty header cell between two headers, or a non-empty cell to the right of the last header stops that Tab with an error naming the problem; empty cells after the last header (a CSV export's trailing commas) are not part of the header and do not stop the Tab; rows shorter than the header are padded with empty values.
+- **Why:** The association's Sheet keeps blocks of formulas under its table (`docs/SHEET.md`); read as rows, they would become false records with Row ids. A row number cannot mark the end: people insert and delete rows and the Form adds answers right under the table (D-007). Replaces D-023, which read every row with content.
+- **Rejected:** the table ends at the first fully empty row (loses the rows under a mistaken empty row without telling anyone, and the empty rows the brief's Import report asks for); keep D-023 and have the association move the formulas to another Tab; a confirmed end row number.
+- **Evidence:** user answer, 2026-12-31 (no code yet)
+- **Source:** user · confidence high
+
+## D-029 · The association's identity-document columns are never mapped and never synced
+- **Status:** approved
+- **Date:** 2026-12-31
+- **Rule:** These columns of the association's Sheet are never mapped and never synced, in the real Sheet and in the anonymized copy alike: `CNP`, `Serie şi număr buletin`, `Domiciliul din buletin`, `Data naşterii`, `Data eliberării buletinului`, `(buletinul) Eliberat de: ` (header text as in the Sheet, `docs/SHEET.md`). Their values never reach the Database, a Snapshot, a hash, the log or a test assertion: the app drops them when it reads the Tab. The app never writes to them (D-014).
+- **Why:** The user's rule, 2026-12-31: identity-document data stays only in the association's Sheet (GDPR; Q-020).
+- **Rejected:** none recorded.
+- **Evidence:** user answer, 2026-12-31 (no code yet)
+- **Source:** user · confidence high
+
+## D-030 · A cell that holds a formula is never read
+- **Status:** approved
+- **Date:** 2026-12-31
+- **Rule:** When a Tab is read, a cell that holds a formula is read as empty: its result never reaches the Database, a Snapshot, a hash or the log. The app also reads each Tab's formulas (`values.get` with `FORMULA`) to know which cells they are. The app never writes over a formula (D-014).
+- **Why:** In the association's Sheet, formulas in `Adresă de e-mail` join CNP, ID card and address (`docs/SHEET.md`); their results would carry D-029 data into the Database. Approved with the column mapping, 2026-12-31.
+- **Rejected:** rely on D-028 alone (a formula put inside the table would still be read); leave the e-mail column unmapped.
+- **Evidence:** user answer, 2026-12-31 (no code yet)
+- **Source:** user · confidence high
+
