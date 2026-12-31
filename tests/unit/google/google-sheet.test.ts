@@ -4,7 +4,16 @@ import { GoogleSheet, type SheetsApi } from "../../../src/google/google-sheet.ts
 type Call = { method: string; params: unknown };
 
 /** A fake Sheets API: records every request; `fail` decides which call throws. */
-function fakeApi(options: { values?: string[][]; columnCount?: number; fail?: (call: Call, index: number) => unknown } = {}) {
+function fakeApi(
+  options: {
+    values?: string[][];
+    /** What each `FORMULA` read returns, in order (default: the formatted values, no formulas). */
+    formulaReads?: unknown[][][];
+    columnCount?: number;
+    fail?: (call: Call, index: number) => unknown;
+  } = {},
+) {
+  let formulaRead = 0;
   const calls: Call[] = [];
   const record = (method: string, params: unknown) => {
     const call = { method, params };
@@ -19,6 +28,7 @@ function fakeApi(options: { values?: string[][]; columnCount?: number; fail?: (c
     },
     valuesGet: async (params) => {
       record("valuesGet", params);
+      if (params.valueRenderOption === "FORMULA") return { values: options.formulaReads?.[formulaRead++] ?? options.values ?? [] };
       return { values: options.values ?? [] };
     },
     valuesBatchUpdate: async (params) => record("valuesBatchUpdate", params),
@@ -117,3 +127,39 @@ describe("GoogleSheet (D-027)", () => {
     });
   });
 });
+
+describe("GoogleSheet never reads a formula's result (D-030)", () => {
+  const values = [["Nume", "Adresă de e-mail"], ["Ana", "a@example.com"], ["", "Ana text 1 0000"]];
+
+  it("reads formulas, then the formatted values, then formulas again, for the whole Tab", async () => {
+    const { api, calls } = fakeApi({ values });
+    await sheetOf(api).readTab("Membri");
+    const reads = calls.filter((c) => c.method === "valuesGet").map((c) => c.params);
+    expect(reads).toEqual([
+      { spreadsheetId: "SHEET-ID", range: "'Membri'", valueRenderOption: "FORMULA" },
+      { spreadsheetId: "SHEET-ID", range: "'Membri'", valueRenderOption: "FORMATTED_VALUE" },
+      { spreadsheetId: "SHEET-ID", range: "'Membri'", valueRenderOption: "FORMULA" },
+    ]);
+  });
+
+  it("returns a cell that holds a formula as empty", async () => {
+    const formulas = [["Nume", "Adresă de e-mail"], ["Ana", "a@example.com"], ["", '=D2 & " text 1 " & F2']];
+    const { api } = fakeApi({ values, formulaReads: [formulas, formulas] });
+    expect(await sheetOf(api).readTab("Membri")).toEqual([["Nume", "Adresă de e-mail"], ["Ana", "a@example.com"], ["", ""]]);
+  });
+
+  it("returns as empty a cell that held a formula in either formula read", async () => {
+    const plain = [["Nume", "Adresă de e-mail"], ["Ana", "a@example.com"], ["", "x"]];
+    const later = [["Nume", "Adresă de e-mail"], ["Ana", "a@example.com"], ["", "=B2"]];
+    const first = fakeApi({ values, formulaReads: [plain, later] });
+    expect((await sheetOf(first.api).readTab("Membri"))[2]).toEqual(["", ""]);
+    const second = fakeApi({ values, formulaReads: [later, plain] });
+    expect((await sheetOf(second.api).readTab("Membri"))[2]).toEqual(["", ""]);
+  });
+
+  it("keeps numbers and text that only look like formulas elsewhere", async () => {
+    const { api } = fakeApi({ values: [["A", "B"], ["1", "a = b"]], formulaReads: [[["A", "B"], [1, "a = b"]], [["A", "B"], [1, "a = b"]]] });
+    expect(await sheetOf(api).readTab("Membri")).toEqual([["A", "B"], ["1", "a = b"]]);
+  });
+});
+

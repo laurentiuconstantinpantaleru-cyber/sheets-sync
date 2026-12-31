@@ -135,3 +135,32 @@ describe("readTab with the Row id column (D-025)", () => {
     expect(tab.nextColumn).toBe(2);
   });
 });
+
+describe("readTab never keeps the identity-document columns (D-029)", () => {
+  const HEADERS = ["Nume", "CNP", "Serie şi număr buletin", "Domiciliul din buletin", "Data naşterii", "Data eliberării buletinului", "(buletinul) Eliberat de: ", "Departamentul:"];
+  const row = ["Ana", "x1", "x2", "x3", "x4", "x5", "x6", "HR"];
+
+  it("drops them from the headers, the cells and the hashes", () => {
+    const tab = readTab([HEADERS, row]);
+    expect(tab.headers).toEqual(["Nume", "Departamentul:"]);
+    expect(tab.rows[0]?.cells).toEqual({ Nume: "Ana", "Departamentul:": "HR" });
+    expect(Object.keys(tab.rows[0]?.cellHashes ?? {})).toEqual(["Nume", "Departamentul:"]);
+    expect(tab.rows[0]?.rowHash).toBe(readTab([["Nume", "Departamentul:"], ["Ana", "HR"]]).rows[0]?.rowHash);
+  });
+
+  it("drops them however they are spelled: spaces, case, ş or ș, ţ or ț", () => {
+    const variants = ["cnp ", " SERIE ȘI NUMĂR BULETIN", "domiciliul din buletin", "Data nașterii", "data eliberării buletinului ", "(Buletinul) eliberat de:"];
+    const tab = readTab([["Nume", ...variants], ["Ana", "1", "2", "3", "4", "5", "6"]]);
+    expect(tab.headers).toEqual(["Nume"]);
+  });
+
+  it("still counts them as columns: the Row id column goes after the last header", () => {
+    expect(readTab([HEADERS, row]).nextColumn).toBe(8);
+  });
+
+  it("drops them even when a Column mapping lists them", () => {
+    const tab = readTab([HEADERS, row], { columns: new Set(["Nume", "CNP"]) });
+    expect(tab.headers).toEqual(["Nume"]);
+  });
+});
+
