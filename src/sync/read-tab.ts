@@ -23,6 +23,10 @@ export interface TabContent {
   nextColumn: number;
   rows: SnapshotRow[];
   emptyRowsSkipped: number;
+  /** Mapped headers the Tab does not have (D-011, D-031); empty without a mapping. */
+  missingColumns: string[];
+  /** Headers neither mapped nor never-synced (D-029, D-031); empty without a mapping. */
+  unmappedColumns: string[];
 }
 
 export class TabReadError extends Error {
@@ -111,7 +115,13 @@ export function readTab(values: string[][], options: ReadOptions = {}): TabConte
   });
 
   const headers = allHeaders.filter((_, column) => kept(column));
-  return { headers, idColumn, nextColumn: allHeaders.length, rows, emptyRowsSkipped };
+  const mapped = options.columns;
+  const missingColumns = mapped === undefined ? [] : [...mapped].filter((header) => !allHeaders.includes(header));
+  const unmappedColumns =
+    mapped === undefined
+      ? []
+      : allHeaders.filter((header, column) => column !== idColumn && !isNeverSynced(header) && !mapped.has(header));
+  return { headers, idColumn, nextColumn: allHeaders.length, rows, emptyRowsSkipped, missingColumns, unmappedColumns };
 }
 
 function headerOf(row: string[]): string[] {

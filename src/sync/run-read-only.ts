@@ -2,6 +2,7 @@ import type mysql from "mysql2/promise";
 import type { Clock } from "../clock.ts";
 import { findGaps, readTab } from "./read-tab.ts";
 import type { SheetSource } from "./sheet-source.ts";
+import { mappedHeaders } from "./mapping.ts";
 import { finish, saveSnapshot, startRun } from "./sync-run-store.ts";
 import { decideTable, latestConfirmation } from "./table-end.ts";
 
@@ -16,8 +17,8 @@ export interface ReadOnlySyncInput {
 export interface ReadOnlySyncResult {
   syncRunId: number;
   status: "succeeded" | "failed";
-  /** `paused` is set only for a Tab whose gaps of empty rows stop it (D-028). */
-  tabs: { tab: string; rowsSaved: number; emptyRowsSkipped: number; paused?: "table_end_unconfirmed" | "gaps_changed" }[];
+  /** `paused` is set only for a Tab stopped by its gaps (D-028) or a missing mapped column (D-031). */
+  tabs: { tab: string; rowsSaved: number; emptyRowsSkipped: number; paused?: "table_end_unconfirmed" | "gaps_changed" | "mapped_column_missing" }[];
   error?: string;
 }
 
@@ -41,7 +42,17 @@ export async function runReadOnlySync(input: ReadOnlySyncInput): Promise<ReadOnl
         summary.push({ tab, rowsSaved: 0, emptyRowsSkipped: 0, paused: table.reason });
         continue;
       }
-      const content = readTab(values, table.gapsInside === undefined ? {} : { gapsInside: table.gapsInside });
+      const columns = await mappedHeaders(conn, tab);
+      const content = readTab(values, {
+        ...(table.gapsInside === undefined ? {} : { gapsInside: table.gapsInside }),
+        ...(columns === undefined ? {} : { columns }),
+      });
+      if (content.missingColumns.length > 0) {
+        // Paused like runSync: the Snapshot is kept, only a Tab stopped by its gaps has none (D-031).
+        await saveSnapshot(conn, syncRunId, tab, content);
+        summary.push({ tab, rowsSaved: content.rows.length, emptyRowsSkipped: content.emptyRowsSkipped, paused: "mapped_column_missing" });
+        continue;
+      }
       await saveSnapshot(conn, syncRunId, tab, content);
       summary.push({ tab, rowsSaved: content.rows.length, emptyRowsSkipped: content.emptyRowsSkipped });
     }

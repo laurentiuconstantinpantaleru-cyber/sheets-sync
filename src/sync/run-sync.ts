@@ -5,6 +5,7 @@ import { findGaps, readTab, ROW_ID_HEADER, type TabContent } from "./read-tab.ts
 import { newRowIds, type RandomBytes } from "./row-id.ts";
 import type { SheetSource } from "./sheet-source.ts";
 import type { SheetWriter } from "./sheet-writer.ts";
+import { mappedHeaders } from "./mapping.ts";
 import { finish, saveSnapshot, startRun } from "./sync-run-store.ts";
 import { decideTable, latestConfirmation } from "./table-end.ts";
 
@@ -46,7 +47,15 @@ interface TabWork {
 }
 
 /** The content of a Tab that was not read (paused for its gaps, D-028). */
-const NOTHING_READ: TabContent = { headers: [], idColumn: null, nextColumn: 0, rows: [], emptyRowsSkipped: 0 };
+const NOTHING_READ: TabContent = {
+  headers: [],
+  idColumn: null,
+  nextColumn: 0,
+  rows: [],
+  emptyRowsSkipped: 0,
+  missingColumns: [],
+  unmappedColumns: [],
+};
 
 export class SheetChangedError extends Error {
   override name = "SheetChangedError";
@@ -76,7 +85,16 @@ export async function runSync(input: SyncInput): Promise<SyncResult> {
         work.push({ tab, values, content: NOTHING_READ, records: [], plan: { ...table }, ids: [] });
         continue;
       }
-      const content = readTab(values, table.gapsInside === undefined ? {} : { gapsInside: table.gapsInside });
+      const columns = await mappedHeaders(pool, tab);
+      const content = readTab(values, {
+        ...(table.gapsInside === undefined ? {} : { gapsInside: table.gapsInside }),
+        ...(columns === undefined ? {} : { columns }),
+      });
+      if (content.missingColumns.length > 0) {
+        const plan: TabPlan = { kind: "paused", reason: "mapped_column_missing", columns: content.missingColumns };
+        work.push({ tab, values, content, records: [], plan, ids: [] });
+        continue;
+      }
       const records = await loadRecords(pool, tab);
       const issued = await issuedHere(pool, tab, content);
       const plan = planTabSync({ content, records, isIssuedHere: (id) => issued.has(id) });
@@ -191,14 +209,16 @@ async function saveTab(conn: mysql.PoolConnection, syncRunId: number, w: TabWork
       [syncRunId, tab, kind, rowId, position, details === null ? null : JSON.stringify(details)],
     );
 
-  if (plan.kind === "paused" && plan.reason !== "row_id_column_missing") {
+  if (plan.kind === "paused" && (plan.reason === "table_end_unconfirmed" || plan.reason === "gaps_changed")) {
     // Not read past its header: no Snapshot (D-031); the gaps, without values, for a person.
     await event("tab_paused", null, null, { reason: plan.reason, gaps: plan.gaps });
     return;
   }
   await saveSnapshot(conn, syncRunId, tab, content);
+  // A header nobody mapped: a notice with the header only, never its values (D-011, D-031).
+  for (const header of content.unmappedColumns) await event("unmapped_column", null, null, { header });
   if (plan.kind === "paused") {
-    await event("tab_paused", null, null, { reason: plan.reason });
+    await event("tab_paused", null, null, plan.reason === "mapped_column_missing" ? { reason: plan.reason, columns: plan.columns } : { reason: plan.reason });
     return;
   }
 

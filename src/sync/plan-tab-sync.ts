@@ -44,6 +44,8 @@ export type TabPlan =
   | { kind: "paused"; reason: "row_id_column_missing" }
   /** Set before planning, from the Tab's gaps of empty rows (D-028): no Snapshot is saved. */
   | { kind: "paused"; reason: "table_end_unconfirmed" | "gaps_changed"; gaps: Gap[] }
+  /** Set before planning: a mapped column is missing from the Tab (D-011, D-031). */
+  | { kind: "paused"; reason: "mapped_column_missing"; columns: string[] }
   | {
       kind: "sync";
       /** Where to add the Row id column, or null when it exists. */
