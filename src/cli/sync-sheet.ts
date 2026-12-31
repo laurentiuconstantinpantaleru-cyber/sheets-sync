@@ -27,7 +27,7 @@ try {
     console.log(`Sync run ${result.syncRunId} succeeded.`);
     for (const t of result.tabs) {
       console.log(
-        `  ${t.tab}: ${t.status}, ${t.rowsSeen} rows, ${t.newRowIds} new Row ids (${t.duplicatesReplaced} duplicates), ` +
+        `  ${t.tab}: ${t.status}${t.reason === undefined ? "" : ` (${t.reason})`}, ${t.rowsSeen} rows, ${t.newRowIds} new Row ids (${t.duplicatesReplaced} duplicates), ` +
           `${t.conflicts} conflicts, ${t.pendingDeletions} pending deletions, ${t.emptyRowsSkipped} empty rows skipped`,
       );
     }

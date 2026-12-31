@@ -1,0 +1,14 @@
+{
+  "tab": "Răspunsuri la formular 1",
+  "columns": {
+    "Marcaj de timp": "submitted_at",
+    "Adresă de e-mail": "email",
+    "Sunteţi de acord să ne oferiţi datele cu caracter personal în scopul schimbării actelor Solidus?": "consent",
+    "Nume": "last_name",
+    "Prenume": "first_name",
+    "Departamentul:": "department",
+    "Numar de telefon": "phone",
+    "Trimis ": "sent",
+    "Primit scanat": "scan_received"
+  }
+}

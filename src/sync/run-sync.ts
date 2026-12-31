@@ -21,6 +21,8 @@ export interface SyncInput {
 export interface TabResult {
   tab: string;
   status: "synced" | "paused";
+  /** Why the Tab paused; only when it did. */
+  reason?: string;
   rowsSeen: number;
   newRowIds: number;
   duplicatesReplaced: number;
@@ -297,7 +299,7 @@ async function saveTab(conn: mysql.PoolConnection, syncRunId: number, w: TabWork
 function summary(w: TabWork): TabResult {
   const base = { tab: w.tab, rowsSeen: w.content.rows.length, emptyRowsSkipped: w.content.emptyRowsSkipped };
   if (w.plan.kind === "paused") {
-    return { ...base, status: "paused", newRowIds: 0, duplicatesReplaced: 0, conflicts: 0, pendingDeletions: 0 };
+    return { ...base, status: "paused", reason: w.plan.reason, newRowIds: 0, duplicatesReplaced: 0, conflicts: 0, pendingDeletions: 0 };
   }
   return {
     ...base,
