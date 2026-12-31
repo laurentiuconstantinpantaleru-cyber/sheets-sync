@@ -36,6 +36,7 @@
 - D-028 · A Tab's table ends where a person confirmed it, counted in gaps of empty rows
 - D-029 · The association's identity-document columns are never mapped and never synced
 - D-030 · A cell that holds a formula is never read
+- D-031 · A Tab with a saved Column mapping keeps only its mapped columns; a Tab without one keeps every column except D-029's
 
 ---
 
@@ -389,6 +390,7 @@
 - **Rejected:** the table ends at the first fully empty row (loses the rows under a mistaken empty row without telling anyone, and the empty rows the brief's Import report asks for); keep D-023 and have the association move the formulas to another Tab; a confirmed end row number.
 - **Evidence:** user answer, 2026-12-31 (no code yet)
 - **Source:** user · confidence high
+- **Confirmed:** 2026-12-31
 
 ## D-029 · The association's identity-document columns are never mapped and never synced
 - **Status:** approved
@@ -398,6 +400,7 @@
 - **Rejected:** none recorded.
 - **Evidence:** user answer, 2026-12-31 (no code yet)
 - **Source:** user · confidence high
+- **Confirmed:** 2026-12-31
 
 ## D-030 · A cell that holds a formula is never read
 - **Status:** approved
@@ -407,4 +410,14 @@
 - **Rejected:** rely on D-028 alone (a formula put inside the table would still be read); leave the e-mail column unmapped.
 - **Evidence:** user answer, 2026-12-31 (no code yet)
 - **Source:** user · confidence high
+- **Confirmed:** 2026-12-31
 
+## D-031 · A Tab with a saved Column mapping keeps only its mapped columns; a Tab without one keeps every column except D-029's
+- **Status:** approved
+- **Date:** 2026-12-31
+- **Rule:** The Column mapping is saved in the Database, per Tab (D-016), loaded from a reviewed file (`mappings/`). When a Tab has a saved mapping, only its mapped columns enter Snapshots, hashes and records; a mapped header missing from the Tab pauses that Tab (`mapped_column_missing`, D-011); a header that is neither mapped nor a D-029 column is logged as `unmapped_column` (header only) on every run. A Tab without a saved mapping keeps every column, minus the D-029 columns and formula cells (D-030). The mapping refuses the D-029 headers. Table-end confirmations (D-028) are kept as history, the latest one counts; `confirmed_by` is `cli` until app accounts exist (Q-012). A Tab paused for its gaps saves no Snapshot.
+- **Why:** Approved with the plan for the association's Sheet, 2026-12-31: a renamed or new column cannot carry data in unseen; the test Sheet and its tests keep working without a mapping.
+- **Rejected:** dropping the D-029 columns only through the mapping; a single `spreadsheets.get` with grid data instead of `values.get` (would change D-027 and D-030).
+- **Evidence:** user answer, 2026-12-31 (no code yet)
+- **Source:** user · confidence high
+- **Confirmed:** 2026-12-31
