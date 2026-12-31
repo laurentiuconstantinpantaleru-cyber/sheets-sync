@@ -194,3 +194,25 @@ describe("gaps of empty rows and the table's end (D-028)", () => {
   });
 });
 
+describe("readTab with a Column mapping (D-031)", () => {
+  const values = [["Nume", "Status", "Notițe", "CNP"], ["Ana", "plătit", "x", "1"]];
+
+  it("keeps only the mapped columns", () => {
+    const tab = readTab(values, { columns: new Set(["Nume", "Status"]) });
+    expect(tab.headers).toEqual(["Nume", "Status"]);
+    expect(tab.rows[0]?.cells).toEqual({ Nume: "Ana", Status: "plătit" });
+  });
+
+  it("names mapped headers missing from the Tab and headers nobody mapped (not D-029's)", () => {
+    const tab = readTab(values, { columns: new Set(["Nume", "Status", "Email"]) });
+    expect(tab.missingColumns).toEqual(["Email"]);
+    expect(tab.unmappedColumns).toEqual(["Notițe"]);
+  });
+
+  it("names nothing without a mapping", () => {
+    const tab = readTab(values);
+    expect(tab.missingColumns).toEqual([]);
+    expect(tab.unmappedColumns).toEqual([]);
+  });
+});
+

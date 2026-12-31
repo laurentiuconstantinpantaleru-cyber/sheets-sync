@@ -6,6 +6,7 @@ import { ROW_ID_HEADER } from "../../src/sync/read-tab.ts";
 import { ROW_ID_PATTERN } from "../../src/sync/row-id.ts";
 import { runSync } from "../../src/sync/run-sync.ts";
 import { confirmTable } from "../../src/sync/table-end.ts";
+import { saveMapping } from "../../src/sync/mapping.ts";
 import { MemorySheet } from "../fakes/memory-sheet.ts";
 import { connectTestPool, resetTestDatabase, testMysqlConfig } from "./test-db.ts";
 
@@ -300,6 +301,50 @@ describe("runSync and the table's end (D-028)", () => {
   it("refuses to confirm more gaps inside the table than the Tab has", async () => {
     const sheet = new MemorySheet(withBlock());
     await expect(confirm(sheet, 2)).rejects.toThrow(/has 1 gap/);
+  });
+});
+
+describe("runSync with a Column mapping (D-011, D-031)", () => {
+  const sheetWith = () => new MemorySheet({ Membri: [["Nume", "Status", "Notițe"], ["Ana", "plătit", "x"], ["Bogdan", "neplătit", "y"]] });
+  const map = (columns: Record<string, string>) => saveMapping(pool, { tab: "Membri", columns }, clock);
+
+  it("keeps only the mapped columns in records and Snapshots, and logs the unmapped one by its header", async () => {
+    await map({ Nume: "last_name", Status: "status" });
+    const result = await sync(sheetWith());
+
+    expect(result.tabs[0]).toMatchObject({ status: "synced", newRowIds: 2 });
+    for (const r of await rows("SELECT cells FROM records")) expect(Object.keys(r.cells).sort()).toEqual(["Nume", "Status"]);
+    for (const r of await rows("SELECT cells FROM snapshot_rows")) expect(Object.keys(r.cells).sort()).toEqual(["Nume", "Status"]);
+    expect(await rows("SELECT details FROM sync_run_events WHERE kind = 'unmapped_column'")).toEqual([{ details: { header: "Notițe" } }]);
+  });
+
+  it("puts the Row id column after the last header, mapped or not", async () => {
+    await map({ Nume: "last_name" });
+    const sheet = sheetWith();
+    await sync(sheet);
+    expect(sheet.tabs.Membri![0]).toEqual(["Nume", "Status", "Notițe", ROW_ID_HEADER]);
+  });
+
+  it("pauses the Tab when a mapped column is missing, and writes nothing", async () => {
+    await map({ Nume: "last_name", Email: "email" });
+    const sheet = sheetWith();
+    const before = structuredClone(sheet.tabs);
+    const result = await sync(sheet);
+
+    expect(result.tabs[0]?.status).toBe("paused");
+    expect(sheet.tabs).toEqual(before);
+    expect(await count("records")).toBe(0);
+    expect(await rows("SELECT details FROM sync_run_events WHERE kind = 'tab_paused'")).toEqual([
+      { details: { reason: "mapped_column_missing", columns: ["Email"] } },
+    ]);
+  });
+
+  it("saving a Tab's mapping again replaces it, and refuses an invalid one", async () => {
+    await map({ Nume: "last_name", Status: "status" });
+    await map({ Nume: "last_name" });
+    expect(await rows("SELECT header, field FROM column_mappings ORDER BY header")).toEqual([{ header: "Nume", field: "last_name" }]);
+    await expect(map({ CNP: "cnp" })).rejects.toThrow(/never mapped \(D-029\)/);
+    expect(await count("column_mappings")).toBe(1);
   });
 });
 
