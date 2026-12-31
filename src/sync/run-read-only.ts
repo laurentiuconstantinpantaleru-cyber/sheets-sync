@@ -1,8 +1,9 @@
 import type mysql from "mysql2/promise";
 import type { Clock } from "../clock.ts";
-import { readTab } from "./read-tab.ts";
+import { findGaps, readTab } from "./read-tab.ts";
 import type { SheetSource } from "./sheet-source.ts";
 import { finish, saveSnapshot, startRun } from "./sync-run-store.ts";
+import { decideTable, latestConfirmation } from "./table-end.ts";
 
 export interface ReadOnlySyncInput {
   pool: mysql.Pool;
@@ -15,7 +16,8 @@ export interface ReadOnlySyncInput {
 export interface ReadOnlySyncResult {
   syncRunId: number;
   status: "succeeded" | "failed";
-  tabs: { tab: string; rowsSaved: number; emptyRowsSkipped: number }[];
+  /** `paused` is set only for a Tab whose gaps of empty rows stop it (D-028). */
+  tabs: { tab: string; rowsSaved: number; emptyRowsSkipped: number; paused?: "table_end_unconfirmed" | "gaps_changed" }[];
   error?: string;
 }
 
@@ -33,7 +35,13 @@ export async function runReadOnlySync(input: ReadOnlySyncInput): Promise<ReadOnl
     await conn.beginTransaction();
     const summary: ReadOnlySyncResult["tabs"] = [];
     for (const tab of tabs) {
-      const content = readTab(await source.readTab(tab));
+      const values = await source.readTab(tab);
+      const table = decideTable(findGaps(values), await latestConfirmation(conn, tab));
+      if (table.kind === "paused") {
+        summary.push({ tab, rowsSaved: 0, emptyRowsSkipped: 0, paused: table.reason });
+        continue;
+      }
+      const content = readTab(values, table.gapsInside === undefined ? {} : { gapsInside: table.gapsInside });
       await saveSnapshot(conn, syncRunId, tab, content);
       summary.push({ tab, rowsSaved: content.rows.length, emptyRowsSkipped: content.emptyRowsSkipped });
     }

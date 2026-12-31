@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { isNeverSynced } from "./never-synced.ts";
 
 /** The header of the Row id column, matched exactly (D-025). */
 export const ROW_ID_HEADER = "ID sync (nu modificați)";
@@ -31,15 +32,60 @@ export class TabReadError extends Error {
 const sha256 = (text: string) => createHash("sha256").update(text, "utf8").digest("hex");
 const isBlank = (value: string | undefined) => value === undefined || value.trim() === "";
 
-/** Turns a Tab's values into Snapshot rows. Values are kept exactly as read (D-019, D-023). */
-export function readTab(values: string[][]): TabContent {
+export interface ReadOptions {
+  /** The Tab's mapped headers (D-031). When given, only these columns are kept. */
+  columns?: ReadonlySet<string>;
+  /** How many gaps lie inside the table (D-028); the table ends at the next one. Default: all. */
+  gapsInside?: number;
+}
+
+/** One or more consecutive fully empty rows followed by a row with content (D-028). Rows are 1-based. */
+export interface Gap {
+  from: number;
+  to: number;
+  /** Rows with content between this gap and the next one (or the end of the Tab). */
+  rowsAfter: number;
+}
+
+/** The gaps of empty rows under the header. Empty rows at the end of the Tab are not a gap. */
+export function findGaps(values: string[][]): Gap[] {
+  const gaps: Gap[] = [];
+  let from: number | null = null;
+  values.forEach((row, index) => {
+    if (index === 0) return;
+    const position = index + 1;
+    if (row.every(isBlank)) {
+      from ??= position;
+    } else if (from !== null) {
+      gaps.push({ from, to: position - 1, rowsAfter: 1 });
+      from = null;
+    } else if (gaps.length > 0) {
+      gaps[gaps.length - 1]!.rowsAfter++;
+    }
+  });
+  return gaps;
+}
+
+/**
+ * Turns a Tab's values into Snapshot rows. Values are kept exactly as read (D-019). The
+ * identity-document columns are always dropped (D-029); with a Column mapping, so is every
+ * unmapped column (D-031).
+ */
+export function readTab(values: string[][], options: ReadOptions = {}): TabContent {
   const allHeaders = headerOf(values[0] ?? []);
   const found = allHeaders.indexOf(ROW_ID_HEADER);
   const idColumn = found === -1 ? null : found;
+  const kept = (column: number) =>
+    column !== idColumn &&
+    !isNeverSynced(allHeaders[column]!) &&
+    (options.columns === undefined || options.columns.has(allHeaders[column]!));
   const rows: SnapshotRow[] = [];
   let emptyRowsSkipped = 0;
 
-  values.slice(1).forEach((row, index) => {
+  const end = options.gapsInside === undefined ? undefined : findGaps(values)[options.gapsInside];
+  const lastRow = end === undefined ? values.length : end.from - 1;
+
+  values.slice(1, lastRow).forEach((row, index) => {
     const position = index + 2;
     if (row.every(isBlank)) {
       emptyRowsSkipped++;
@@ -53,7 +99,7 @@ export function readTab(values: string[][]): TabContent {
     const cells: Record<string, string> = {};
     const cellHashes: Record<string, string> = {};
     allHeaders.forEach((header, column) => {
-      if (column === idColumn) return;
+      if (!kept(column)) return;
       const value = row[column] ?? "";
       cells[header] = value;
       cellHashes[header] = sha256(value);
@@ -64,7 +110,7 @@ export function readTab(values: string[][]): TabContent {
     rows.push({ position, rowId, cells, cellHashes, rowHash: sha256(JSON.stringify(pairs)) });
   });
 
-  const headers = allHeaders.filter((_, column) => column !== idColumn);
+  const headers = allHeaders.filter((_, column) => kept(column));
   return { headers, idColumn, nextColumn: allHeaders.length, rows, emptyRowsSkipped };
 }
 

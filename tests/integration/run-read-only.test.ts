@@ -5,6 +5,7 @@ import { migrate } from "../../src/db/migrate.ts";
 import { CsvSheetSource } from "../../src/sync/csv-sheet-source.ts";
 import { runReadOnlySync } from "../../src/sync/run-read-only.ts";
 import type { SheetSource } from "../../src/sync/sheet-source.ts";
+import { confirmTable } from "../../src/sync/table-end.ts";
 import { connectTestPool, resetTestDatabase, testMysqlConfig } from "./test-db.ts";
 
 let pool: mysql.Pool;
@@ -21,7 +22,12 @@ afterAll(async () => {
 });
 beforeEach(async () => {
   await resetTestDatabase(pool);
-  await migrate(testMysqlConfig(), "migrations", new FakeClock(new Date("2026-12-10T09:00:00Z")));
+  const clock = new FakeClock(new Date("2026-12-10T09:00:00Z"));
+  await migrate(testMysqlConfig(), "migrations", clock);
+  // The test Sheet's empty rows are part of its tables (D-028): 2 gaps in Membri, 1 in Evenimente.
+  for (const [tab, gapsInside] of [["Membri", 2], ["Evenimente", 1]] as const) {
+    await confirmTable(pool, { tab, values: await fixtures.readTab(tab), gapsInside, confirmedBy: "cli", clock });
+  }
 });
 
 async function count(table: string): Promise<number> {
@@ -96,7 +102,8 @@ describe("runReadOnlySync (D-019)", () => {
     const clock = new FakeClock(new Date("2026-12-10T10:00:00Z"));
     const tooLong = "x".repeat(300); // longer than snapshots.tab_name allows
     const source: SheetSource = {
-      readTab: async (tab) => fixtures.readTab(tab === tooLong ? "Evenimente" : tab),
+      // A Tab without gaps, so it is read without a confirmation (D-028).
+      readTab: async (tab) => (tab === tooLong ? [["Eveniment"], ["Gala"]] : fixtures.readTab(tab)),
     };
     const result = await runReadOnlySync({ pool, source, tabs: ["Membri", tooLong], clock, trigger: "fixtures" });
 
@@ -126,3 +133,16 @@ describe("runReadOnlySync (D-019)", () => {
     expect(await hashes(second.syncRunId)).toEqual(await hashes(first.syncRunId));
   });
 });
+
+describe("runReadOnlySync and the table's end (D-028)", () => {
+  it("does not read a Tab whose gaps are not confirmed, and saves no Snapshot of it", async () => {
+    await pool.query("DELETE FROM table_confirmations WHERE tab_name = 'Evenimente'");
+    const clock = new FakeClock(new Date("2026-12-10T10:00:00Z"));
+    const result = await runReadOnlySync({ pool, source: fixtures, tabs: ["Membri", "Evenimente"], clock, trigger: "fixtures" });
+
+    expect(result.status).toBe("succeeded");
+    expect(result.tabs[1]).toEqual({ tab: "Evenimente", rowsSaved: 0, emptyRowsSkipped: 0, paused: "table_end_unconfirmed" });
+    expect(await count("snapshots")).toBe(1);
+  });
+});
+

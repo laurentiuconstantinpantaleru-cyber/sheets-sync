@@ -1,11 +1,12 @@
 import type mysql from "mysql2/promise";
 import type { Clock } from "../clock.ts";
 import { planTabSync, type KnownRecord, type TabPlan } from "./plan-tab-sync.ts";
-import { readTab, ROW_ID_HEADER, type TabContent } from "./read-tab.ts";
+import { findGaps, readTab, ROW_ID_HEADER, type TabContent } from "./read-tab.ts";
 import { newRowIds, type RandomBytes } from "./row-id.ts";
 import type { SheetSource } from "./sheet-source.ts";
 import type { SheetWriter } from "./sheet-writer.ts";
 import { finish, saveSnapshot, startRun } from "./sync-run-store.ts";
+import { decideTable, latestConfirmation } from "./table-end.ts";
 
 export interface SyncInput {
   pool: mysql.Pool;
@@ -44,6 +45,9 @@ interface TabWork {
   ids: string[];
 }
 
+/** The content of a Tab that was not read (paused for its gaps, D-028). */
+const NOTHING_READ: TabContent = { headers: [], idColumn: null, nextColumn: 0, rows: [], emptyRowsSkipped: 0 };
+
 export class SheetChangedError extends Error {
   override name = "SheetChangedError";
 }
@@ -67,7 +71,12 @@ export async function runSync(input: SyncInput): Promise<SyncResult> {
     const work: TabWork[] = [];
     for (const tab of tabs) {
       const values = await sheet.readTab(tab);
-      const content = readTab(values);
+      const table = decideTable(findGaps(values), await latestConfirmation(pool, tab));
+      if (table.kind === "paused") {
+        work.push({ tab, values, content: NOTHING_READ, records: [], plan: { ...table }, ids: [] });
+        continue;
+      }
+      const content = readTab(values, table.gapsInside === undefined ? {} : { gapsInside: table.gapsInside });
       const records = await loadRecords(pool, tab);
       const issued = await issuedHere(pool, tab, content);
       const plan = planTabSync({ content, records, isIssuedHere: (id) => issued.has(id) });
@@ -175,7 +184,6 @@ async function writeToSheet(sheet: SheetWriter, w: TabWork) {
 
 async function saveTab(conn: mysql.PoolConnection, syncRunId: number, w: TabWork, clock: Clock) {
   const { tab, content, plan } = w;
-  await saveSnapshot(conn, syncRunId, tab, content);
 
   const event = (kind: string, rowId: string | null, position: number | null, details: object | null = null) =>
     conn.query(
@@ -183,6 +191,12 @@ async function saveTab(conn: mysql.PoolConnection, syncRunId: number, w: TabWork
       [syncRunId, tab, kind, rowId, position, details === null ? null : JSON.stringify(details)],
     );
 
+  if (plan.kind === "paused" && plan.reason !== "row_id_column_missing") {
+    // Not read past its header: no Snapshot (D-031); the gaps, without values, for a person.
+    await event("tab_paused", null, null, { reason: plan.reason, gaps: plan.gaps });
+    return;
+  }
+  await saveSnapshot(conn, syncRunId, tab, content);
   if (plan.kind === "paused") {
     await event("tab_paused", null, null, { reason: plan.reason });
     return;

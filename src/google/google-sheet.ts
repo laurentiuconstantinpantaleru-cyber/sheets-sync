@@ -14,7 +14,7 @@ export interface SheetsApi {
   valuesGet(params: {
     spreadsheetId: string;
     range: string;
-    valueRenderOption: "FORMATTED_VALUE";
+    valueRenderOption: "FORMATTED_VALUE" | "FORMULA";
     majorDimension?: "ROWS" | "COLUMNS";
   }): Promise<{ values?: unknown[][] | null }>;
   valuesBatchUpdate(params: {
@@ -45,12 +45,24 @@ export class GoogleSheet implements SheetSource, SheetWriter {
     this.#retry = retry;
   }
 
+  /**
+   * The Tab as people see it, with every formula cell empty (D-030). Formulas are read before
+   * and after the values, so a formula added or removed meanwhile is still caught.
+   */
   async readTab(tab: string): Promise<string[][]> {
     await this.#tab(tab);
-    const data = await this.#call(() =>
-      this.#api.valuesGet({ spreadsheetId: this.#spreadsheetId, range: quoteTab(tab), valueRenderOption: "FORMATTED_VALUE" }),
+    const read = (valueRenderOption: "FORMATTED_VALUE" | "FORMULA") =>
+      this.#call(() => this.#api.valuesGet({ spreadsheetId: this.#spreadsheetId, range: quoteTab(tab), valueRenderOption }));
+    const before = await read("FORMULA");
+    const shown = await read("FORMATTED_VALUE");
+    const after = await read("FORMULA");
+    const isFormula = (data: typeof before, r: number, c: number) => {
+      const cell = data.values?.[r]?.[c];
+      return typeof cell === "string" && cell.startsWith("=");
+    };
+    return (shown.values ?? []).map((row, r) =>
+      row.map((cell, c) => (isFormula(before, r, c) || isFormula(after, r, c) ? "" : String(cell ?? ""))),
     );
-    return (data.values ?? []).map((row) => row.map((cell) => String(cell ?? "")));
   }
 
   async readIdColumn(tab: string, column: number): Promise<string[]> {
