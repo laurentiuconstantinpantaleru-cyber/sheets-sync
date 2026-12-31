@@ -216,3 +216,20 @@ describe("readTab with a Column mapping (D-031)", () => {
   });
 });
 
+describe("rows with content outside the table (D-028)", () => {
+  const tab = [["A"], ["1"], [""], ["2"], ["3"], [""], [""], ["4"], [""]];
+
+  it("names the rows with content below the table's end, as ranges, without their values", () => {
+    expect(readTab(tab, { gapsInside: 0 }).rowsOutsideTable).toEqual([
+      { from: 4, to: 5 },
+      { from: 8, to: 8 },
+    ]);
+    expect(readTab(tab, { gapsInside: 1 }).rowsOutsideTable).toEqual([{ from: 8, to: 8 }]);
+  });
+
+  it("names none when the table is the whole Tab", () => {
+    expect(readTab(tab).rowsOutsideTable).toEqual([]);
+    expect(readTab(tab, { gapsInside: 2 }).rowsOutsideTable).toEqual([]);
+  });
+});
+

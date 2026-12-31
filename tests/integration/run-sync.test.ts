@@ -348,3 +348,24 @@ describe("runSync with a Column mapping (D-011, D-031)", () => {
   });
 });
 
+describe("runSync reports rows outside the table (D-028)", () => {
+  it("logs, on every run, how many rows with content lie below the table and where", async () => {
+    const sheet = new MemorySheet({ Membri: [["Nume"], ["Ana"], [""], ["formula 1"], ["formula 2"]] });
+    await confirmTable(pool, { tab: "Membri", values: sheet.tabs.Membri!, gapsInside: 0, confirmedBy: "cli", clock });
+    const first = await sync(sheet);
+    const second = await sync(sheet);
+
+    expect(first.tabs[0]).toMatchObject({ status: "synced", rowsOutsideTable: 2 });
+    expect(second.tabs[0]).toMatchObject({ rowsOutsideTable: 2 });
+    expect(await rows("SELECT sync_run_id, details FROM sync_run_events WHERE kind = 'rows_outside_table' ORDER BY id")).toEqual([
+      { sync_run_id: first.syncRunId, details: { count: 2, rows: [{ from: 4, to: 5 }] } },
+      { sync_run_id: second.syncRunId, details: { count: 2, rows: [{ from: 4, to: 5 }] } },
+    ]);
+  });
+
+  it("logs nothing when the table is the whole Tab", async () => {
+    await sync(new MemorySheet(membri()));
+    expect(await rows("SELECT id FROM sync_run_events WHERE kind = 'rows_outside_table'")).toEqual([]);
+  });
+});
+
