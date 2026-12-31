@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CsvSheetSource } from "../../src/sync/csv-sheet-source.ts";
-import { readTab, TabReadError } from "../../src/sync/read-tab.ts";
+import { findGaps, readTab, TabReadError } from "../../src/sync/read-tab.ts";
 
 const source = new CsvSheetSource({
   Membri: "tests/fixtures/test-sheet.membri.csv",
@@ -161,6 +161,36 @@ describe("readTab never keeps the identity-document columns (D-029)", () => {
   it("drops them even when a Column mapping lists them", () => {
     const tab = readTab([HEADERS, row], { columns: new Set(["Nume", "CNP"]) });
     expect(tab.headers).toEqual(["Nume"]);
+  });
+});
+
+describe("gaps of empty rows and the table's end (D-028)", () => {
+  const tab = [["A"], ["1"], [""], ["2"], ["", ""], [""], ["3"], ["4"], [""], []];
+
+  it("finds each gap, its rows and how many rows with content follow it", () => {
+    expect(findGaps(tab)).toEqual([
+      { from: 3, to: 3, rowsAfter: 1 },
+      { from: 5, to: 6, rowsAfter: 2 },
+    ]);
+  });
+
+  it("does not count empty rows at the end of the Tab as a gap", () => {
+    expect(findGaps([["A"], ["1"], [""], [""]])).toEqual([]);
+    expect(findGaps([["A"], ["1"]])).toEqual([]);
+  });
+
+  it("ends the table at the gap after the confirmed number of gaps inside it", () => {
+    expect(readTab(tab, { gapsInside: 0 }).rows.map((r) => r.cells.A)).toEqual(["1"]);
+    const one = readTab(tab, { gapsInside: 1 });
+    expect(one.rows.map((r) => r.cells.A)).toEqual(["1", "2"]);
+    expect(one.emptyRowsSkipped).toBe(1);
+    expect(readTab(tab, { gapsInside: 2 }).rows.map((r) => r.cells.A)).toEqual(["1", "2", "3", "4"]);
+  });
+
+  it("does not check the rows below the table", () => {
+    const below = [["A"], ["1"], [""], ["x", "beyond the header"]];
+    expect(readTab(below, { gapsInside: 0 }).rows).toHaveLength(1);
+    expect(() => readTab(below, { gapsInside: 1 })).toThrow(/right of the last header/);
   });
 });
 

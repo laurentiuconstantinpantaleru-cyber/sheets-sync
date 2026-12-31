@@ -5,6 +5,7 @@ import { migrate } from "../../src/db/migrate.ts";
 import { ROW_ID_HEADER } from "../../src/sync/read-tab.ts";
 import { ROW_ID_PATTERN } from "../../src/sync/row-id.ts";
 import { runSync } from "../../src/sync/run-sync.ts";
+import { confirmTable } from "../../src/sync/table-end.ts";
 import { MemorySheet } from "../fakes/memory-sheet.ts";
 import { connectTestPool, resetTestDatabase, testMysqlConfig } from "./test-db.ts";
 
@@ -224,3 +225,81 @@ describe("runSync (D-007, D-009, D-025)", () => {
     expect(Number((await rows("SELECT COUNT(*) AS n FROM sync_run_events WHERE kind = 'tab_paused'"))[0]?.n)).toBe(1);
   });
 });
+
+describe("runSync and the table's end (D-028)", () => {
+  /** Ana and Bogdan, an empty row, then two rows that are not members. */
+  const withBlock = () => ({
+    Membri: [["Nume", "Status"], ["Ana", "plătit"], ["Bogdan", "neplătit"], ["", ""], ["formula 1", ""], ["formula 2", ""]],
+  });
+  const confirm = (sheet: MemorySheet, gapsInside: number) =>
+    confirmTable(pool, { tab: "Membri", values: sheet.tabs.Membri!, gapsInside, confirmedBy: "cli", clock });
+  const events = async (kind: string) =>
+    rows("SELECT details FROM sync_run_events WHERE kind = ? ORDER BY id", [kind]);
+
+  it("stops a Tab whose gaps are not confirmed: nothing written, no Snapshot, the gaps in the log", async () => {
+    const sheet = new MemorySheet({ ...withBlock(), Evenimente: [["Eveniment"], ["Gala"]] });
+    const before = structuredClone(sheet.tabs.Membri);
+    const result = await sync(sheet, { tabs: ["Membri", "Evenimente"] });
+
+    expect(result.status).toBe("succeeded");
+    expect(result.tabs.map((t) => [t.tab, t.status])).toEqual([["Membri", "paused"], ["Evenimente", "synced"]]);
+    expect(sheet.tabs.Membri).toEqual(before);
+    expect(await rows("SELECT tab_name FROM snapshots")).toEqual([{ tab_name: "Evenimente" }]);
+    expect(await rows("SELECT tab_name FROM records GROUP BY tab_name")).toEqual([{ tab_name: "Evenimente" }]);
+    expect((await events("tab_paused"))[0]?.details).toEqual({ reason: "table_end_unconfirmed", gaps: [{ from: 4, to: 4, rowsAfter: 2 }] });
+  });
+
+  it("after confirmation, gives Row ids only to the rows of the table", async () => {
+    const sheet = new MemorySheet(withBlock());
+    await confirm(sheet, 0);
+    const result = await sync(sheet);
+
+    expect(result.tabs[0]).toMatchObject({ status: "synced", newRowIds: 2 });
+    expect(idsOf(sheet).map(([, id]) => id === undefined || id === "")).toEqual([false, false, true, true, true]);
+    expect(await count("records")).toBe(2);
+  });
+
+  it("stops the Tab again when an empty row appears inside the table, and changes no record", async () => {
+    const sheet = new MemorySheet(withBlock());
+    await confirm(sheet, 0);
+    await sync(sheet);
+    sheet.tabs.Membri!.splice(2, 0, ["", "", ""]);
+    const result = await sync(sheet);
+
+    expect(result.tabs[0]?.status).toBe("paused");
+    expect((await events("tab_paused"))[0]?.details).toMatchObject({ reason: "gaps_changed" });
+    expect(await rows("SELECT status, COUNT(*) AS n FROM records GROUP BY status")).toEqual([{ status: "active", n: 2 }]);
+  });
+
+  it("keeps syncing when a new row fills part of the gap, not all of it", async () => {
+    const sheet = new MemorySheet({
+      Membri: [["Nume", "Status"], ["Ana", "plătit"], ["", ""], ["", ""], ["formula 1", ""]],
+    });
+    await confirm(sheet, 0);
+    await sync(sheet);
+    sheet.tabs.Membri![2] = ["Carmen", "plătit"];
+    const result = await sync(sheet);
+
+    expect(result.tabs[0]).toMatchObject({ status: "synced", newRowIds: 1 });
+    expect(sheet.cell("Membri", 3, 2)).toMatch(ROW_ID_PATTERN);
+    expect(sheet.cell("Membri", 5, 2)).toBe("");
+  });
+
+  it("records each confirmation; the latest one counts", async () => {
+    const sheet = new MemorySheet(withBlock());
+    await confirm(sheet, 1);
+    await confirm(sheet, 0);
+    expect(await rows("SELECT gaps_inside, gaps_total, gaps, confirmed_by FROM table_confirmations ORDER BY id")).toEqual([
+      { gaps_inside: 1, gaps_total: 1, gaps: [{ from: 4, to: 4, rowsAfter: 2 }], confirmed_by: "cli" },
+      { gaps_inside: 0, gaps_total: 1, gaps: [{ from: 4, to: 4, rowsAfter: 2 }], confirmed_by: "cli" },
+    ]);
+    await sync(sheet);
+    expect(await count("records")).toBe(2);
+  });
+
+  it("refuses to confirm more gaps inside the table than the Tab has", async () => {
+    const sheet = new MemorySheet(withBlock());
+    await expect(confirm(sheet, 2)).rejects.toThrow(/has 1 gap/);
+  });
+});
+
