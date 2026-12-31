@@ -39,7 +39,10 @@ describe("the association's anonymized Sheet (docs/SHEET.md)", () => {
     expect(values[0]?.slice(0, 15)).toEqual(HEADERS);
     expect(values[0]).toHaveLength(26);
     expect(values.every((row) => row.slice(15).every((value) => value === ""))).toBe(true);
-    expect(readTab(values).headers).toEqual(HEADERS);
+    // As read: without the identity-document columns (D-029); the Row id column would go in P.
+    const read = readTab(values);
+    expect(read.headers).toEqual([...HEADERS.slice(0, 5), ...HEADERS.slice(11)]);
+    expect(read.nextColumn).toBe(15);
   });
 
   it("has 126 rows under the header, 28 of them fully empty", async () => {

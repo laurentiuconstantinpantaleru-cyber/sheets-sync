@@ -44,7 +44,7 @@ describe("GoogleSheet (D-027)", () => {
   it("reads a Tab as the formatted text a person sees", async () => {
     const { api, calls } = fakeApi({ values: [["Nume"], ["Ana"]] });
     expect(await sheetOf(api).readTab("Membri")).toEqual([["Nume"], ["Ana"]]);
-    expect(calls.at(-1)).toEqual({
+    expect(calls).toContainEqual({
       method: "valuesGet",
       params: { spreadsheetId: "SHEET-ID", range: "'Membri'", valueRenderOption: "FORMATTED_VALUE" },
     });
