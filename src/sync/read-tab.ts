@@ -27,6 +27,8 @@ export interface TabContent {
   missingColumns: string[];
   /** Headers neither mapped nor never-synced (D-029, D-031); empty without a mapping. */
   unmappedColumns: string[];
+  /** Rows with content below the table's end, as 1-based ranges, never their values (D-028). */
+  rowsOutsideTable: { from: number; to: number }[];
 }
 
 export class TabReadError extends Error {
@@ -121,7 +123,15 @@ export function readTab(values: string[][], options: ReadOptions = {}): TabConte
     mapped === undefined
       ? []
       : allHeaders.filter((header, column) => column !== idColumn && !isNeverSynced(header) && !mapped.has(header));
-  return { headers, idColumn, nextColumn: allHeaders.length, rows, emptyRowsSkipped, missingColumns, unmappedColumns };
+  const rowsOutsideTable: { from: number; to: number }[] = [];
+  values.forEach((row, index) => {
+    const position = index + 1;
+    if (position <= lastRow || row.every(isBlank)) return;
+    const last = rowsOutsideTable.at(-1);
+    if (last !== undefined && last.to === position - 1) last.to = position;
+    else rowsOutsideTable.push({ from: position, to: position });
+  });
+  return { headers, idColumn, nextColumn: allHeaders.length, rows, emptyRowsSkipped, missingColumns, unmappedColumns, rowsOutsideTable };
 }
 
 function headerOf(row: string[]): string[] {

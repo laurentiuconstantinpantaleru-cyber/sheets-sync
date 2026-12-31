@@ -29,6 +29,8 @@ export interface TabResult {
   conflicts: number;
   pendingDeletions: number;
   emptyRowsSkipped: number;
+  /** Rows with content below the table's end, not read (D-028). */
+  rowsOutsideTable: number;
 }
 
 export interface SyncResult {
@@ -57,6 +59,7 @@ const NOTHING_READ: TabContent = {
   emptyRowsSkipped: 0,
   missingColumns: [],
   unmappedColumns: [],
+  rowsOutsideTable: [],
 };
 
 export class SheetChangedError extends Error {
@@ -217,6 +220,11 @@ async function saveTab(conn: mysql.PoolConnection, syncRunId: number, w: TabWork
     return;
   }
   await saveSnapshot(conn, syncRunId, tab, content);
+  // Rows with content the table leaves out: how many and where, never their values (D-028).
+  if (content.rowsOutsideTable.length > 0) {
+    const count = content.rowsOutsideTable.reduce((n, r) => n + r.to - r.from + 1, 0);
+    await event("rows_outside_table", null, null, { count, rows: content.rowsOutsideTable });
+  }
   // A header nobody mapped: a notice with the header only, never its values (D-011, D-031).
   for (const header of content.unmappedColumns) await event("unmapped_column", null, null, { header });
   if (plan.kind === "paused") {
@@ -297,7 +305,8 @@ async function saveTab(conn: mysql.PoolConnection, syncRunId: number, w: TabWork
 }
 
 function summary(w: TabWork): TabResult {
-  const base = { tab: w.tab, rowsSeen: w.content.rows.length, emptyRowsSkipped: w.content.emptyRowsSkipped };
+  const outside = w.content.rowsOutsideTable.reduce((n, r) => n + r.to - r.from + 1, 0);
+  const base = { tab: w.tab, rowsSeen: w.content.rows.length, emptyRowsSkipped: w.content.emptyRowsSkipped, rowsOutsideTable: outside };
   if (w.plan.kind === "paused") {
     return { ...base, status: "paused", reason: w.plan.reason, newRowIds: 0, duplicatesReplaced: 0, conflicts: 0, pendingDeletions: 0 };
   }

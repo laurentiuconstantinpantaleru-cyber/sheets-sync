@@ -30,6 +30,7 @@
 - Q-019 · Should a Sync run stop when many records disappear at once (e.g. an empty row left in the middle of the table, D-028)?
 - Q-020 · Which of the association's columns may the app copy into MySQL (CNP, ID card, address, birth date)?
 - Q-021 · Do the cell colors in the association's Sheet (green, yellow) mean something to the people who edit it?
+- Q-022 · Are rows 77–93 of the association's Sheet (below the table) real members or leftovers?
 
 ---
 
@@ -164,3 +165,10 @@
 - **Blocks:** reading cell formatting; until answered, the app ignores colors.
 - **Who answers:** the user, after asking the sheet editors
 - **Note:** Raised reading the anonymized copy, 2026-12-31: headers D–I are green, most cells in the Nume column are yellow.
+
+## Q-022 · Are rows 77–93 of the association's Sheet (below the table) real members or leftovers?
+- **Status:** open
+- **Blocks:** whether those rows belong in the table (a new table-end confirmation, D-028) or stay outside it.
+- **Who answers:** the user, at the interview with the sheet editors
+- **Note:** Raised after the first Sync run on the anonymized copy, 2026-12-31. Rows 77–93 have content in `Adresă de e-mail`, the consent column and `Prenume`, below the gap of rows 32–76; they are not read, and every run logs them as `rows_outside_table` (D-028). Nothing is assumed about them.
+

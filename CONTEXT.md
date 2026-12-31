@@ -62,7 +62,7 @@ _Avoid_: soft delete, missing row
 **Remap** (verb / noun) — change the Column mapping after Schema drift (D-011).
 _Avoid_: re-link, fix columns
 
-**Import report** (noun) — the quality report of the first import: invalid values, duplicates, empty rows.
+**Import report** (noun) — the quality report of the first import: invalid values, duplicates, empty rows, rows with content outside the table (D-028).
 _Avoid_: audit, data check
 
 **Normalization** (noun) — turning the variants of one value into a single value, after a person confirms it.
