@@ -44,6 +44,9 @@ Some headers end in a space (`Trimis `, `(buletinul) Eliberat de: `). Several us
 - In many rows, the `Adresă de e-mail` column holds a formula that joins name, first
   name, ID card, CNP and address (rows 44–73 and 110–127); rows 88–96 hold a formula in
   `Prenume`.
+- As the app reads it, formula cells are empty (D-030): rows 32–76 form one gap, followed by
+  rows 77–93; rows 94–127 are empty to the end of the Tab. The table (rows 2–31) is
+  confirmed with 0 gaps inside it (D-028).
 - In the consent column, some rows hold a first name instead of `Da` (data pasted into
   the wrong column, rows 77–93).
 

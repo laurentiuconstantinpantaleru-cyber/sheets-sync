@@ -99,8 +99,10 @@ npm run build                   # build to dist/
 npm run dev                     # run (watch mode); GET /health
 npm test                        # test (integration tests need docker compose up -d)
 npm run lint                    # lint/types: ESLint + tsc --noEmit (D-021)
-npm run sync:fixtures           # read-only Sync run of the CSV test Sheet (D-019)
+npm run sync:fixtures           # read-only Sync run of the CSV test Sheet (D-019); confirm its gaps first (D-028)
 npm run sync:sheet -- Membri    # Sync run with Row ids on GOOGLE_SHEET_ID (D-025, D-027)
+npm run table:confirm -- "<Tab>" 0   # confirm the gaps of empty rows inside a Tab's table (D-028); --csv "<Tab>=file.csv" for fixtures
+npm run mapping:save -- mappings/asociatie.json   # save a Tab's Column mapping (D-031)
 # screenshot: not set yet (Q-007)
 python3 docs/agents/tools/ledger-lint.py --fix   # ledger check (runs today)
 ```
@@ -111,7 +113,8 @@ python3 docs/agents/tools/ledger-lint.py --fix   # ledger check (runs today)
 - `.claude/` — `/plan` and `/build` skills, planner and builder agents.
 - `src/` — app code: `app.ts` (Fastify, routes), `server.ts` (entry), `config.ts`,
   `clock.ts`, `db/` (pool, migration runner), `sync/` (Sheet sources, Tab reading,
-  Sync runs), `cli/` (commands).
+  table end, Column mapping, Sync runs), `google/` (the Sheets API adapter), `cli/` (commands).
+- `mappings/` — reviewed Column mapping files, loaded with `npm run mapping:save` (D-031).
 - `migrations/` — numbered SQL migrations `NNNN_name.sql`.
 - `tests/unit/` (no MySQL), `tests/integration/` (MySQL test database
   `sheets_sync_test`), `tests/fixtures/` (the fictitious test Sheet), `tests/fakes/`

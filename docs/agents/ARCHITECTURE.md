@@ -32,12 +32,14 @@ browser / Caddy ──▶ Fastify app (GET /health) ──▶ MySQL ping
 | clock | `src/clock.ts` | `Clock`; `SystemClock`, `FakeClock` for tests (D-015) | — |
 | migrations | `src/db/migrate.ts`, `migrations/` | applies numbered SQL files once, in order | MySQL |
 | Sheet sources | `src/sync/sheet-source.ts`, `csv-sheet-source.ts` | a Tab as `string[][]` (the Google API's shape); CSV for the test Sheet | files |
-| Tab reading | `src/sync/read-tab.ts` | header checks (D-023), Snapshot rows with row and cell hashes | — |
+| Tab reading | `src/sync/read-tab.ts`, `never-synced.ts` | gaps of empty rows and the table end (D-028), header checks inside the table, identity-document columns dropped (D-029), mapped columns only (D-031), Snapshot rows with row and cell hashes | — |
+| table end | `src/sync/table-end.ts`, `src/cli/confirm-table.ts` | pure `decideTable`; confirmations kept as history, the latest counts (D-028) | MySQL |
+| Column mapping | `src/sync/mapping.ts`, `src/cli/save-mapping.ts`, `mappings/` | validated (no D-029 header, no Row id column, snake_case fields), saved per Tab (D-031) | MySQL |
 | read-only Sync run | `src/sync/run-read-only.ts`, `src/cli/sync-fixtures.ts` | one Sync run, all Snapshots in one transaction (D-019); for sources the app cannot write to | MySQL |
 | Sheet writer | `src/sync/sheet-writer.ts` | the writes for Row ids: header, cells, warning-only protection (D-025) | the Sheet |
 | Row ids | `src/sync/row-id.ts` | 10-character Crockford base32 ids, never issued twice | — |
 | row classification | `src/sync/plan-tab-sync.ts` | pure: keep, new, duplicate, Conflict, Pending deletion, pause (D-009, D-011, D-025) | — |
-| Google adapter | `src/google/google-sheet.ts`, `client.ts`, `retry.ts`, `a1.ts`; `src/cli/sync-sheet.ts` | `SheetSource` + `SheetWriter` on the Sheets API: `FORMATTED_VALUE` reads, `RAW` writes in batches of 200, grid widening, warning-only protection, retries (D-027) | Google Sheets API |
+| Google adapter | `src/google/google-sheet.ts`, `client.ts`, `retry.ts`, `a1.ts`; `src/cli/sync-sheet.ts` | `SheetSource` + `SheetWriter` on the Sheets API: `FORMATTED_VALUE` reads with formula cells emptied from two `FORMULA` reads (D-030), `RAW` writes in batches of 200, grid widening, warning-only protection, retries (D-027) | Google Sheets API |
 | Sync run with Row ids | `src/sync/run-sync.ts`, `src/sync/sync-run-store.ts` | reserve ids → check the Row id column is unchanged → write to the Sheet → save in one transaction | the Sheet, MySQL |
 
 ## Data flow
@@ -55,9 +57,11 @@ each Tab and inserts its `snapshots` row and `snapshot_rows`; it commits and mar
 ## State and storage
 | What | Where | Owner | Notes |
 |---|---|---|---|
-| Source Sheet | Google Sheets | the organization | edited by people (D-002); today the CSV test Sheet |
+| Source Sheet | Google Sheets | the organization | edited by people (D-002); today the anonymized copy of the association's Sheet (`docs/SHEET.md`) and the CSV test Sheet |
 | `schema_migrations` | MySQL | migration runner | applied migration files |
 | `sync_runs` | MySQL | Sync | one row per Sync run |
+| `table_confirmations` | MySQL | table end | each confirmed Table end; the latest per Tab counts (D-028) |
+| `column_mappings` | MySQL | Column mapping | header → field per Tab (D-031) |
 | `snapshots`, `snapshot_rows` | MySQL | Sync | a Tab per Sync run; cells as JSON by header; `position` is not identity (D-019) |
 | `records` | MySQL | Sync | one per Row id; `sheet_row_hash` = content last seen in the Sheet; `active` / `pending_deletion` |
 | `issued_row_ids` | MySQL | Sync | every Row id ever issued; never issued twice |
@@ -70,7 +74,7 @@ each Tab and inserts its `snapshots` row and `snapshot_rows`; it commits and mar
 | `PORT` | `.env` / server environment | `src/server.ts` | D-020 |
 | `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_DATABASE`, `MYSQL_USER`, `MYSQL_PASSWORD` | `.env` / server environment | app, migrations, Docker Compose | D-020 |
 | `MYSQL_ROOT_PASSWORD` | `.env` | Docker Compose only | the app never reads it |
-| `GOOGLE_APPLICATION_CREDENTIALS`, `GOOGLE_SHEET_ID` | `.env` / server environment | `npm run sync:sheet` (`loadGoogleConfig`); not the web server yet | D-016, D-020 |
+| `GOOGLE_APPLICATION_CREDENTIALS`, `GOOGLE_SHEET_ID` | `.env` / server environment | `npm run sync:sheet`, `npm run table:confirm` (`loadGoogleConfig`); not the web server yet | D-016, D-020 |
 
 ## Build, deploy, runtime
 Node 26; `npm run build` compiles `src/` to `dist/`. Local MySQL: `docker-compose.yml`

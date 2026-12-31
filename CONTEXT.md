@@ -44,6 +44,12 @@ _Avoid_: worksheet, page
 **Column mapping** (noun) — the saved link between a Tab's header and the app's fields.
 _Avoid_: schema, binding
 
+**Gap** (noun) — one or more fully empty rows in a Tab, followed by a row with content (D-028).
+_Avoid_: blank line, hole
+
+**Table end** (noun) — where a Tab's table stops, confirmed by a person as a number of Gaps inside the table (D-028).
+_Avoid_: last row, range end
+
 **Row id** (noun) — the app-generated id in the Sheet's id column that identifies a row (D-007).
 _Avoid_: row number, key
 
